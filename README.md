@@ -20,6 +20,6 @@
 <h3 align="left">Languages and Tools:</h3>
 <p align="left">
   <a href="https://skillicons.dev">
-    <img src="https://skillicons.dev/icons?i=c,cpp,java,php,js,html,css,bootstrap,tailwind,mongodb,express,react,figma,git,github" />
+    <img src="https://skillicons.dev/icons?i=cpp,php,js,html,css,bootstrap,tailwind,mongodb,react,figma,git,github" />
   </a>
 </p>
