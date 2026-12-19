@@ -5,7 +5,7 @@
 
   <!-- Dynamic Typing SVG -->
   <a href="https://github.com/ahnfsdqi">
-    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=3000&pause=1000&color=00AEFF&center=true&vCenter=true&width=650&lines=Hi+there%2C+I'm+Naufal+Ahnafussidqi+%F0%9F%91%8B;Full-Stack+Web+%26+Flutter+Developer;Building+Scalable+Apps+%26+Smart+Solutions;Teknik+Informatika+%40+UNIDA+Gontor" alt="Typing SVG" />
+    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=3000&pause=1000&color=00AEFF&center=true&vCenter=true&width=650&lines=Hi+there%2C+I'm+Naufal+Ahnafussidqi+%F0%9F%91%8B;Full-Stack+Web+%26+Full-Stackr+Developer;Building+Scalable+Apps+%26+Smart+Solutions;Teknik+Informatika+%40+UNIDA+Gontor" alt="Typing SVG" />
   </a>
 
   <br />
