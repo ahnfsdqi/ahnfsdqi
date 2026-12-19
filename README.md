@@ -21,8 +21,8 @@
     <a href="https://github.com/ahnfsdqi?tab=followers">
       <img src="https://img.shields.io/github/followers/ahnfsdqi?style=for-the-badge&logo=github&color=00AEFF&labelColor=0D1117" alt="GitHub Followers" />
     </a>
-    <a href="https://wakatime.com/@YOUR_WAKATIME_USERNAME">
-      <img src="https://wakatime.com/badge/user/YOUR_WAKATIME_ID.svg?style=for-the-badge&color=00AEFF&labelColor=0D1117" alt="WakaTime" />
+    <a href="https://wakatime.com/@fd950e48-03dc-4112-80ae-c38691bf74dc">
+      <img src="https://wakatime.com/badge/user/fd950e48-03dc-4112-80ae-c38691bf74dc.svg?style=for-the-badge&color=00AEFF&labelColor=0D1117" alt="WakaTime" />
     </a>
   </p>
 </div>
