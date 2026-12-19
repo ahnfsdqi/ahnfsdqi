@@ -5,7 +5,7 @@
 
   <!-- Dynamic Typing SVG -->
   <a href="https://github.com/ahnfsdqi">
-    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=3000&pause=1000&color=00AEFF&center=true&vCenter=true&width=650&lines=Hi+there,+I'm+Naufal+Ahnafussidqi;Full-Stack+Web+%26+Flutter+Developer;Building+Scalable+Apps+%26+Smart+Solutions;Teknik+Informatika+@+UNIDA+Gontor" alt="Typing SVG" />
+    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=3000&pause=1000&color=00AEFF&center=true&vCenter=true&width=650&lines=Hi+there,+I'm+Naufal+Ahnafussidqi;Full-Stack+Web+%26+Full-Stack+Developer;Building+Scalable+Apps+%26+Smart+Solutions;Teknik+Informatika+UNIDA+Gontor" alt="Typing SVG" />
   </a>
 
   <br />
@@ -57,7 +57,7 @@ Saya **Naufal Ahnafussidqi Perdana**, mahasiswa Teknik Informatika di **Universi
 
 ```yaml
 building: "Widi Laundry Coin (Full-Stack POS & AI Assistant) & Sleeply-App (Flutter)"
-learning: "Random Forest + TOPSIS DSS, FastAPI, dan arsitektur Full-Stack AI"
+learning: "Mechine Learning, FastAPI, dan arsitektur Full-Stack AI"
 open_to: "Remote Freelance Projects & Kolaborasi Web/Mobile Development"
 location: "Ponorogo, East Java, Indonesia"
 ```
@@ -147,17 +147,16 @@ location: "Ponorogo, East Java, Indonesia"
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahnfsdqi/ahnfsdqi/output/pacman-contribution-graph-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ahnfsdqi/ahnfsdqi/output/pacman-contribution-graph.svg" />
-    <img alt="Pac-Man Contribution Graph" src="https://raw.githubusercontent.com/ahnfsdqi/ahnfsdqi/output/pacman-contribution-graph-dark.svg" />
+    <img width="100%" alt="Pac-Man Contribution Graph" src="https://raw.githubusercontent.com/ahnfsdqi/ahnfsdqi/output/pacman-contribution-graph-dark.svg" />
   </picture>
+</div>
 
-  <br /><br />
-
-  <!-- WakaTime Coding Stats -->
-  <details>
-    <summary><b>Coding time (WakaTime)</b></summary>
-    <br />
-    <img src="https://github-readme-stats.vercel.app/api/wakatime?username=fd950e48-03dc-4112-80ae-c38691bf74dc&layout=compact&bg_color=0D1117&border_color=00AEFF&title_color=00AEFF&text_color=C9D1D9" alt="WakaTime Stats" />
-  </details>
+<!-- WakaTime Coding Stats -->
+<details>
+  <summary>Coding time (WakaTime)</summary>
+  <br />
+  <img src="https://github-readme-stats.vercel.app/api/wakatime?username=fd950e48-03dc-4112-80ae-c38691bf74dc&layout=compact&bg_color=0D1117&border_color=00AEFF&title_color=00AEFF&text_color=C9D1D9" alt="WakaTime Stats" />
+</details>
 </div>
 
 <br />
@@ -166,23 +165,15 @@ location: "Ponorogo, East Java, Indonesia"
 ## Let's Connect
 
 <div align="center">
-  <a href="mailto:YOUR_EMAIL@example.com">
-    <img src="https://img.shields.io/badge/Email-0D1117?style=for-the-badge&logo=gmail&logoColor=00AEFF" alt="Email" />
-  </a>
-  <a href="https://t.me/YOUR_TELEGRAM">
-    <img src="https://img.shields.io/badge/Telegram-0D1117?style=for-the-badge&logo=telegram&logoColor=00AEFF" alt="Telegram" />
-  </a>
-  <a href="https://instagram.com/YOUR_INSTAGRAM">
-    <img src="https://img.shields.io/badge/Instagram-0D1117?style=for-the-badge&logo=instagram&logoColor=00AEFF" alt="Instagram" />
-  </a>
-  <a href="https://youtube.com/@YOUR_YOUTUBE">
-    <img src="https://img.shields.io/badge/YouTube-0D1117?style=for-the-badge&logo=youtube&logoColor=00AEFF" alt="YouTube" />
-  </a>
-  <a href="https://discord.com/users/YOUR_DISCORD_ID">
-    <img src="https://img.shields.io/badge/Discord-0D1117?style=for-the-badge&logo=discord&logoColor=00AEFF" alt="Discord" />
-  </a>
-</div>
+
+[![Email](https://img.shields.io/badge/Email-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:ahnafussidqi@gmail.com)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/ahnafussidqi)
+[![Telegram](https://img.shields.io/badge/Telegram-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/ahnfsdqii)
+[![Instagram](https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://www.instagram.com/ahnfsdqii/)
+[![TikTok](https://img.shields.io/badge/TikTok-000000?style=for-the-badge&logo=tiktok&logoColor=white)](https://www.tiktok.com/@icikbossq)
 
 <br />
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:00AEFF,50:005F8F,100:0D1117&height=120&section=footer&text=Thanks%20for%20stopping%20by!&fontSize=24&fontColor=FFFFFF&fontAlignY=70" width="100%" alt="Footer Wave" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:00AEFF,100:7B5CFF&height=100&section=footer&text=Thanks%20for%20stopping%20by!&fontSize=24&fontColor=ffffff&animation=twinkling" alt="Footer" width="100%" />
+
+</div>
