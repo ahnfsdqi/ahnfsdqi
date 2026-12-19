@@ -1,11 +1,11 @@
 <!-- ==================== HEADER & BANNER ==================== -->
 <div align="center">
-  <!-- Ganti URL banner dengan gambar banner kustom milikmu jika sudah ada -->
+  <!-- Header Banner -->
   <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0D1117,50:005F8F,100:00AEFF&height=200&section=header&text=Naufal%20Ahnafussidqi&fontSize=42&fontColor=FFFFFF&fontAlignY=38&desc=Full-Stack%20Developer%20%7C%20Mobile%20Dev%20%7C%20UI%2FUX%20Enthusiast&descSize=18&descAlignY=60&animation=fadeIn" width="100%" alt="Header Banner" />
 
   <!-- Dynamic Typing SVG -->
   <a href="https://github.com/ahnfsdqi">
-    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=3000&pause=1000&color=00AEFF&center=true&vCenter=true&width=650&lines=Hi+there%2C+I'm+Naufal+Ahnafussidqi+%F0%9F%91%8B;Full-Stack+Web+%26+Full-Stackr+Developer;Building+Scalable+Apps+%26+Smart+Solutions;Teknik+Informatika+%40+UNIDA+Gontor" alt="Typing SVG" />
+    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=3000&pause=1000&color=00AEFF&center=true&vCenter=true&width=650&lines=Hi+there%2C+I'm+Naufal+Ahnafussidqi+%F0%9F%91%8B;Full-Stack+Web+%26+Flutter+Developer;Building+Scalable+Apps+%26+Smart+Solutions;Teknik+Informatika+%40+UNIDA+Gontor" alt="Typing SVG" />
   </a>
 
   <br />
@@ -57,6 +57,6 @@ Saya **Naufal Ahnafussidqi Perdana**, mahasiswa Teknik Informatika di **Universi
 
 ```yaml
 building: "Widi Laundry Coin (Full-Stack POS & AI Assistant) & Sleeply-App (Flutter)"
-learning: "Front-end & Back-end, FastAPI, dan arsitektur Full-Stack AI"
+learning: "Random Forest + TOPSIS DSS, FastAPI, dan arsitektur Full-Stack AI"
 open_to: "Remote Freelance Projects & Kolaborasi Web/Mobile Development"
 location: "Ponorogo, East Java, Indonesia"
