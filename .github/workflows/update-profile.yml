@@ -1,25 +1,24 @@
-name: Update Spidey Denim Profile Cards
+name: Update Spidey Profile SVGs
 
 on:
   schedule:
-    - cron: '0 */6 * * *'
+    - cron: "0 */6 * * *"
   workflow_dispatch:
   push:
     branches:
       - main
     paths:
-      - 'profile/config.json'
-      - 'profile/generate.mjs'
-      - 'profile/assets/**'
-      - 'profile/fonts/**'
-      - '.github/workflows/update-profile.yml'
+      - "profile/generate.mjs"
+      - "profile/assets/**"
+      - ".github/workflows/update-profile.yml"
 
 permissions:
   contents: write
 
 jobs:
-  build-cards:
+  build-profile-svgs:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -27,21 +26,37 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: "20"
 
-      - name: Generate SVG cards (auto-embeds Inter & JetBrains Mono .woff2 as Base64)
+      - name: Download local fonts (.woff2) if missing
+        run: |
+          mkdir -p profile/fonts
+          if [ ! -f profile/fonts/SpaceGrotesk-Bold.woff2 ]; then
+            curl -fsSL -o profile/fonts/SpaceGrotesk-Bold.woff2 \
+              "https://cdn.jsdelivr.net/fontsource/fonts/space-grotesk@latest/latin-700-normal.woff2"
+          fi
+          if [ ! -f profile/fonts/SpaceMono-Bold.woff2 ]; then
+            curl -fsSL -o profile/fonts/SpaceMono-Bold.woff2 \
+              "https://cdn.jsdelivr.net/fontsource/fonts/space-mono@latest/latin-700-normal.woff2"
+          fi
+          ls -lh profile/fonts/
+
+      - name: Generate hero.svg and metrics.svg
         env:
-          GITHUB_TOKEN: ${{ secrets.GH_STATS_TOKEN || github.token }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node profile/generate.mjs
 
-      - name: Commit and push updated cards
+      - name: Commit updated SVGs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add profile/cards/*.svg
+          git add profile/hero.svg profile/metrics.svg
+          if [ -d profile/fonts ]; then
+            git add profile/fonts/*.woff2 || true
+          fi
           if git diff --cached --quiet; then
-            echo "Tidak ada perubahan pada kartu SVG."
+            echo "No changes to commit."
           else
-            git commit -m "chore: update spidey denim v5.1 profile cards with embedded fonts"
+            git commit -m "chore: update Spidey profile hero.svg and metrics.svg"
             git push
           fi

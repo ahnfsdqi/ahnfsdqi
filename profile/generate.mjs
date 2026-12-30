@@ -209,7 +209,7 @@ function buildHeroSvg(fontsCss, assets) {
     </g>
 
     <!-- Petir biru-merah pojok kiri atas dekat Hello -->
-    <image href="${assets.boltBlueRed}" x="18" y="28" width="68" height="45" preserveAspectRatio="xMidYMid meet" filter="url(#stickerShadow)"/>
+    <image href="${assets.lightningLeft}" x="18" y="28" width="68" height="45" preserveAspectRatio="xMidYMid meet" filter="url(#stickerShadow)"/>
 
     <!-- Label kapital Space Mono Bold -->
     <text x="48" y="96" class="mono" font-size="14" fill="#FFD600">SPIDEY-DEV · @${USERNAME.toUpperCase()}</text>
@@ -227,11 +227,11 @@ function buildHeroSvg(fontsCss, assets) {
       <image href="${assets.logoSpidey}" x="0" y="0" width="178" height="84" preserveAspectRatio="xMidYMid meet"/>
     </g>
 
-    <!-- Patch bundar Spider-Man bordir -->
-    <image href="${assets.patchSpidey}" x="382" y="276" width="68" height="68" preserveAspectRatio="xMidYMid meet" filter="url(#stickerShadow)"/>
+    <!-- Stiker bubble friendly neighborhood -->
+    <image href="${assets.friendlyBubble}" x="382" y="276" width="68" height="68" preserveAspectRatio="xMidYMid meet" filter="url(#stickerShadow)"/>
 
     <!-- Petir merah di sebelah kanan kepala LEGO Spider-Man -->
-    <image href="${assets.boltRedAlt}" x="676" y="34" width="96" height="36" preserveAspectRatio="xMidYMid meet" filter="url(#stickerShadow)"/>
+    <image href="${assets.lightningRight}" x="676" y="34" width="96" height="36" preserveAspectRatio="xMidYMid meet" filter="url(#stickerShadow)"/>
 
     <!-- Karakter 3D LEGO Spider-Man berayun di sisi kanan -->
     <image href="${assets.legoSwing}" x="478" y="16" width="290" height="334" preserveAspectRatio="xMidYMid meet" filter="url(#stickerShadow)"/>
@@ -362,8 +362,8 @@ function buildMetricsSvg(fontsCss, assets, stats) {
     <text x="556" y="306" class="mono" font-size="12" fill="#E0E7FF">TOTAL STARS</text>
     <text x="554" y="386" class="title" font-size="78" fill="#FFFFFF">${stats.totalStars}</text>
     <text x="556" y="420" class="mono" font-size="11" fill="#C7D2FE">BEST DAY: ${stats.bestDay}</text>
-    <!-- Stiker patch Spidey di kotak Total Stars -->
-    <image href="${assets.patchSpidey}" x="688" y="328" width="70" height="70" preserveAspectRatio="xMidYMid meet" filter="url(#sh)"/>
+    <!-- Stiker bubble friendly di kotak Total Stars -->
+    <image href="${assets.friendlyBubble}" x="688" y="328" width="70" height="70" preserveAspectRatio="xMidYMid meet" filter="url(#sh)"/>
 
     <!-- TOP LANGUAGES -->
     <text x="28" y="478" class="mono" font-size="12" fill="#CBD5E1">TOP LANGUAGES</text>
@@ -381,8 +381,7 @@ function buildMetricsSvg(fontsCss, assets, stats) {
 
     <!-- FOOTER: MARVEL, STARBOY, CHIBI SPIDER-MAN -->
     <rect x="0" y="684" width="800" height="76" fill="#050914" fill-opacity="0.78"/>
-    <image href="${assets.marvel}" x="28" y="698" width="108" height="50" preserveAspectRatio="xMidYMid meet"/>
-    <image href="${assets.starboy}" x="150" y="702" width="268" height="42" preserveAspectRatio="xMidYMid meet"/>
+    <image href="${assets.marvelStarboy}" x="28" y="696" width="390" height="54" preserveAspectRatio="xMidYMid meet"/>
     <text x="444" y="728" class="mono" font-size="11" fill="#94A3B8">GITHUB.COM/${USERNAME.toUpperCase()} · ${stats.activeDays} ACTIVE DAYS</text>
     <image href="${assets.chibiSpidey}" x="712" y="654" width="66" height="102" preserveAspectRatio="xMidYMid meet" filter="url(#sh)"/>
 
@@ -402,14 +401,13 @@ async function main() {
     logoSpidey: loadAsset("logo-spiderman.png"),
     legoSwing: loadAsset("lego-swing.png"),
     legoUpside: loadAsset("lego-upside.png"),
+    lightningLeft: loadAsset("lightning-left.png"),
+    lightningRight: loadAsset("lightning-right.png"),
     stickerEyes: loadAsset("sticker-eyes.png"),
     stickerHead: loadAsset("sticker-head.png"),
-    patchSpidey: loadAsset("patch-spidey.png"),
-    boltBlueRed: loadAsset("bolt-blue-red.png"),
-    boltRedAlt: loadAsset("bolt-red-alt.png"),
+    marvelStarboy: loadAsset("marvel-starboy.png"),
     chibiSpidey: loadAsset("chibi-spidey.png"),
-    marvel: loadAsset("marvel-pixel.png"),
-    starboy: loadAsset("starboy-pixel.png"),
+    friendlyBubble: loadAsset("friendly-bubble.png"),
   };
 
   const stats = await fetchGitHubStats();

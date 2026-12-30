@@ -1,9 +1,0 @@
-{
-  "name": "ahnfsdqi-spidey-denim-v5",
-  "version": "5.0.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "generate": "node generate.mjs"
-  }
-}
