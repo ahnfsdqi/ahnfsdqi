@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./profile/cards/hero.svg" width="980" alt="Naufal Ahnafussidqi - Hero" />
+<img src="./profile/cards/hero.svg" width="980" alt="Hello My Name Ahnafussidqi - Spidey Denim Hero" />
 
 <br />
 
@@ -11,11 +11,7 @@
   <a href="mailto:ahnafussidqi@gmail.com">Email</a>
 </p>
 
-<img src="./profile/cards/metrics.svg" width="980" alt="GitHub Metrics" />
-
-<br /><br />
-
-<img src="./profile/cards/spotlight.svg" width="980" alt="Featured Projects, Languages and Activity Heatmap" />
+<img src="./profile/cards/metrics.svg" width="980" alt="Ahnafussidqi GitHub Metrics - Spidey Denim" />
 
 <br /><br />
 

@@ -1,69 +1,31 @@
 {
   "username": "ahnfsdqi",
-  "firstName": "Naufal",
-  "lastName": "Ahnafussidqi",
-  "displayName": "Naufal Ahnafussidqi",
   "badge": "SPIDEY-DEV · @AHNFSDQI",
-  "bio": "Full-Stack Web, Flutter & UI/UX Developer · UNIDA Gontor",
-  "socialText": "GitHub  ·  LinkedIn  ·  TikTok  ·  Email",
+  "heroLine1": "Hello",
+  "heroLine2": "My Name",
+  "heroLine3": "Ahnafussidqi",
+  "subtitle": "Full-Stack Web & UI/UX Developer · UNIDA Gontor",
   "theme": {
-    "name": "Spidey Flat Color-Block Bento",
-    "bg": "#0A0E1F",
-    "heroTop": "#163399",
-    "heroBottom": "#0A0E1F",
-    "spiderRed": "#E23636",
-    "webBlue": "#1E40AF",
-    "comicYellow": "#FACC15",
-    "darkNavy": "#111827",
-    "textLight": "#FFFFFF",
-    "textMuted": "#CBD5E1",
-    "textDark": "#0B0C10"
+    "denimBase": "#172C4B",
+    "denimDark": "#0E1C31",
+    "red": "#C82323",
+    "blue": "#1D4ED8",
+    "yellow": "#FACC15",
+    "brown": "#6B2D26",
+    "navyPanel": "#121A2B",
+    "white": "#FFFFFF",
+    "muted": "#E2E8F0",
+    "ink": "#0A0D14"
   },
-  "spotlight": [
-    {
-      "name": "Widi Laundry Coin",
-      "status": "PROD",
-      "bg": "#E23636",
-      "text": "#FFFFFF",
-      "subText": "#FEE2E2",
-      "pillBg": "#B91C1C",
-      "pillText": "#FFFFFF",
-      "desc": "Full-Stack POS with AI assistant & forecasting.",
-      "tags": [
-        "React",
-        "Express",
-        "FastAPI"
-      ]
-    },
-    {
-      "name": "Posyandu Akasia",
-      "status": "PROD",
-      "bg": "#1E40AF",
-      "text": "#FFFFFF",
-      "subText": "#DBEAFE",
-      "pillBg": "#1E3A8A",
-      "pillText": "#FFFFFF",
-      "desc": "Toddler health records & monitoring platform.",
-      "tags": [
-        "Node.js",
-        "Supabase",
-        "Vercel"
-      ]
-    },
-    {
-      "name": "Sleeply-App",
-      "status": "DEV",
-      "bg": "#FACC15",
-      "text": "#0B0C10",
-      "subText": "#3F3F46",
-      "pillBg": "#EAB308",
-      "pillText": "#0B0C10",
-      "desc": "Mobile sleep tracker with calm UI/UX.",
-      "tags": [
-        "Flutter",
-        "Dart",
-        "UI/UX"
-      ]
-    }
-  ]
+  "assets": {
+    "denimBg": "denim-bg.jpg",
+    "legoSwing": "lego-swing.png",
+    "legoHanging": "lego-hanging.png",
+    "stickerEyes": "sticker-eyes.png",
+    "stickerPixel": "sticker-pixel.png",
+    "stickerMask": "sticker-mask.png",
+    "stickerChibi": "sticker-chibi.png",
+    "logoSpiderman": "logo-spiderman.png",
+    "logoMarvelStarboy": "logo-marvel-starboy.png"
+  }
 }
