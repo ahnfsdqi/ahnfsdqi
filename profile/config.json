@@ -1,0 +1,106 @@
+{
+  "username": "ahnfsdqi",
+  "displayName": "Naufal Ahnafussidqi",
+  "role": "Full-Stack Developer · Mobile Dev · UI/UX",
+  "university": "Informatics Engineering, UNIDA Gontor",
+  "location": "Ponorogo, East Java, ID",
+  "status": {
+    "active": true,
+    "badgeText": "OPEN FOR FREELANCE & COLLAB",
+    "currentlyBuilding": "Widi Laundry Coin & Sleeply-App"
+  },
+  "links": [
+    {
+      "label": "Portfolio",
+      "url": "https://github.com/ahnfsdqi"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://linkedin.com/in/ahnafussidqi"
+    },
+    {
+      "label": "TikTok",
+      "url": "https://www.tiktok.com/@idxbossq"
+    },
+    {
+      "label": "Email",
+      "url": "mailto:ahnafussidqi@gmail.com"
+    }
+  ],
+  "theme": {
+    "bg": "#09090B",
+    "surface": "#18181B",
+    "surfaceHover": "#222226",
+    "border": "#27272A",
+    "accentCyan": "#22D3EE",
+    "accentIndigo": "#818CF8",
+    "accentEmerald": "#10B981",
+    "textPrimary": "#F4F4F5",
+    "textSecondary": "#A1A1AA",
+    "textMuted": "#71717A"
+  },
+  "techStack": {
+    "frontend": [
+      "React",
+      "Next.js",
+      "Tailwind CSS",
+      "Bootstrap",
+      "shadcn/ui"
+    ],
+    "backend": [
+      "Node.js",
+      "Express",
+      "FastAPI",
+      "Supabase",
+      "PostgreSQL"
+    ],
+    "mobileData": [
+      "Flutter",
+      "Python",
+      "Streamlit",
+      "Tableau",
+      "Firebase"
+    ]
+  },
+  "spotlight": [
+    {
+      "name": "Widi Laundry Coin",
+      "status": "PROD",
+      "statusColor": "#10B981",
+      "desc": "Full-Stack POS web app with AI assistant & sales forecasting dashboard.",
+      "tags": [
+        "React",
+        "Express",
+        "Supabase",
+        "FastAPI"
+      ],
+      "url": "https://widi-laundry-coin.vercel.app"
+    },
+    {
+      "name": "Posyandu Akasia",
+      "status": "PROD",
+      "statusColor": "#22D3EE",
+      "desc": "Web platform for toddler health records, posyandu scheduling & monitoring.",
+      "tags": [
+        "Node.js",
+        "Supabase",
+        "PostgreSQL",
+        "Vercel"
+      ],
+      "url": "https://posyandu-akasia.onrender.com"
+    },
+    {
+      "name": "Sleeply-App",
+      "status": "DEV",
+      "statusColor": "#818CF8",
+      "desc": "Cross-platform mobile app focused on sleep tracking & calm user experience.",
+      "tags": [
+        "Flutter",
+        "Dart",
+        "UI/UX",
+        "Mobile"
+      ],
+      "url": "https://github.com/ahnfsdqi"
+    }
+  ]
+}
