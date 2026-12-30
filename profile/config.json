@@ -6,8 +6,7 @@
   "heroLine3": "Ahnafussidqi",
   "subtitle": "Full-Stack Web & UI/UX Developer · UNIDA Gontor",
   "theme": {
-    "denimBase": "#172C4B",
-    "denimDark": "#0E1C31",
+    "denimFallback": "#12233E",
     "red": "#C82323",
     "blue": "#1D4ED8",
     "yellow": "#FACC15",
@@ -17,15 +16,20 @@
     "muted": "#E2E8F0",
     "ink": "#0A0D14"
   },
+  "typography": {
+    "sans": "'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+    "mono": "'JetBrains Mono', 'Fira Code', monospace"
+  },
   "assets": {
     "denimBg": "denim-bg.jpg",
     "legoSwing": "lego-swing.png",
-    "legoHanging": "lego-hanging.png",
-    "stickerEyes": "sticker-eyes.png",
-    "stickerPixel": "sticker-pixel.png",
-    "stickerMask": "sticker-mask.png",
-    "stickerChibi": "sticker-chibi.png",
+    "legoUpside": "lego-upside.png",
     "logoSpiderman": "logo-spiderman.png",
-    "logoMarvelStarboy": "logo-marvel-starboy.png"
+    "lightningLeft": "lightning-left.png",
+    "lightningRight": "lightning-right.png",
+    "stickerEyes": "sticker-eyes.png",
+    "stickerHead": "sticker-head.png",
+    "marvelStarboy": "marvel-starboy.png",
+    "chibiSpidey": "chibi-spidey.png"
   }
 }
