@@ -1,13 +1,16 @@
 {
   "username": "ahnfsdqi",
   "displayName": "Naufal Ahnafussidqi",
-  "role": "Full-Stack Developer · Mobile Dev · UI/UX",
+  "role": "FULL-STACK · MOBILE · UI/UX",
+  "tagline": "Your Friendly Neighborhood Developer",
   "university": "Informatics Engineering, UNIDA Gontor",
   "location": "Ponorogo, East Java, ID",
   "status": {
     "active": true,
-    "badgeText": "OPEN FOR FREELANCE & COLLAB",
-    "currentlyBuilding": "Widi Laundry Coin & Sleeply-App"
+    "badgeText": "OPEN FOR COLLAB!",
+    "stickerText": "DEV!",
+    "shippedText": "SHIPPED!",
+    "currentlyBuilding": "Widi Laundry & Sleeply"
   },
   "links": [
     {
@@ -28,16 +31,20 @@
     }
   ],
   "theme": {
-    "bg": "#09090B",
-    "surface": "#18181B",
-    "surfaceHover": "#222226",
-    "border": "#27272A",
-    "accentCyan": "#22D3EE",
-    "accentIndigo": "#818CF8",
-    "accentEmerald": "#10B981",
-    "textPrimary": "#F4F4F5",
-    "textSecondary": "#A1A1AA",
-    "textMuted": "#71717A"
+    "name": "Spidey-Verse Comic Bento",
+    "bg": "#0B0C10",
+    "panel": "#151821",
+    "panelAlt": "#1B1F2B",
+    "ink": "#040507",
+    "border": "#2D3345",
+    "borderLight": "#F8FAFC",
+    "spiderRed": "#E23636",
+    "webBlue": "#0074E4",
+    "comicYellow": "#FFD700",
+    "emerald": "#22C55E",
+    "textPrimary": "#F8FAFC",
+    "textSecondary": "#CBD5E1",
+    "textMuted": "#94A3B8"
   },
   "techStack": {
     "frontend": [
@@ -66,7 +73,9 @@
     {
       "name": "Widi Laundry Coin",
       "status": "PROD",
-      "statusColor": "#10B981",
+      "statusBg": "#E23636",
+      "statusText": "#FFFFFF",
+      "sticker": "SHIPPED!",
       "desc": "Full-Stack POS web app with AI assistant & sales forecasting dashboard.",
       "tags": [
         "React",
@@ -79,8 +88,10 @@
     {
       "name": "Posyandu Akasia",
       "status": "PROD",
-      "statusColor": "#22D3EE",
-      "desc": "Web platform for toddler health records, posyandu scheduling & monitoring.",
+      "statusBg": "#0074E4",
+      "statusText": "#FFFFFF",
+      "sticker": "LIVE!",
+      "desc": "Web platform for toddler health records, scheduling & posyandu monitoring.",
       "tags": [
         "Node.js",
         "Supabase",
@@ -92,7 +103,9 @@
     {
       "name": "Sleeply-App",
       "status": "DEV",
-      "statusColor": "#818CF8",
+      "statusBg": "#FFD700",
+      "statusText": "#0B0C10",
+      "sticker": "WIP!",
       "desc": "Cross-platform mobile app focused on sleep tracking & calm user experience.",
       "tags": [
         "Flutter",

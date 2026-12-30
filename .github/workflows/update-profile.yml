@@ -1,4 +1,4 @@
-name: Update Obsidian Bento Profile Cards
+name: Update Spidey-Verse Comic Bento Cards
 
 on:
   schedule:
@@ -41,6 +41,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Tidak ada perubahan pada kartu SVG."
           else
-            git commit -m "chore: update obsidian bento profile cards"
+            git commit -m "chore: update spidey-verse comic bento cards"
             git push
           fi
