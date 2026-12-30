@@ -1,11 +1,16 @@
-# Fonts (`profile/fonts/`)
+# Local Fonts (Offline Base64 Embedding)
 
-Folder ini menyimpan file font `.woff2` yang akan dibaca oleh `profile/generate.mjs` dan di-embed langsung sebagai **Base64 Data URI** (`@font-face { src: url("data:font/woff2;base64,..."); }`) ke dalam `<defs><style>` di `hero.svg` dan `metrics.svg`.
+Taruh dua file font berikut di folder ini agar `profile/generate.mjs` membacanya langsung via `fs.readFileSync()` tanpa koneksi internet:
 
-| File | Font Family | Weight | Sumber Otomatis |
-| :--- | :--- | :--- | :--- |
-| `Inter-Bold.woff2` | `InterEmbedded` | `700` | `@fontsource/inter` (latin-700-normal) |
-| `Inter-ExtraBold.woff2` | `InterEmbedded` | `800` | `@fontsource/inter` (latin-800-normal) |
-| `JetBrainsMono-Bold.woff2` | `JetBrainsMonoEmbedded` | `700` | `@fontsource/jetbrains-mono` (latin-700-normal) |
+- `SpaceGrotesk-Bold.woff2` (Space Grotesk Bold 700, Latin subset)
+- `SpaceMono-Bold.woff2` (Space Mono Bold 700, Latin subset)
 
-Jika file di atas belum ada saat `node profile/generate.mjs` dijalankan (misalnya saat GitHub Actions berjalan di `ubuntu-latest`), script akan **otomatis mengunduhnya dari jsDelivr CDN**, menyimpannya ke folder ini, lalu menanamkannya sebagai Base64 ke dalam SVG.
+## Otomatis lewat GitHub Actions
+Workflow `.github/workflows/update-wrapped.yml` otomatis mengecek apakah kedua file `.woff2` di atas sudah ada. Jika belum, workflow akan mengunduhnya sekali ke `profile/fonts/` lalu meng-commit-nya ke repo.
+
+## Manual (opsional)
+Jika ingin mengunduh manual sebelum push:
+```bash
+curl -L "https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5.0.16/files/space-grotesk-latin-700-normal.woff2" -o profile/fonts/SpaceGrotesk-Bold.woff2
+curl -L "https://cdn.jsdelivr.net/npm/@fontsource/space-mono@5.0.18/files/space-mono-latin-700-normal.woff2" -o profile/fonts/SpaceMono-Bold.woff2
+```

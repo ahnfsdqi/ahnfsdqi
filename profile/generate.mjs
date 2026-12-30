@@ -1,518 +1,421 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const configPath = path.join(__dirname, 'config.json');
-const assetsDir = path.join(__dirname, 'assets');
-const outDir = path.join(__dirname, 'cards');
+const ASSETS_DIR = path.join(__dirname, "assets");
+const FONTS_DIR = path.join(__dirname, "fonts");
 
-const W = 980;
+const USERNAME = process.env.GH_USERNAME || "ahnfsdqi";
+const DISPLAY_NAME = process.env.DISPLAY_NAME || "Ahnafussidqi";
+const TOKEN = process.env.GH_TOKEN || process.env.GITHUB_TOKEN || "";
+const YEAR = Number(process.env.WRAPPED_YEAR || new Date().getUTCFullYear());
 
-/**
- * Strict XML escaper so every generated SVG is 100% valid on GitHub.
- */
-function escapeXml(str = '') {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
+function toDataUri(filePath, mime) {
+  const buf = fs.readFileSync(filePath);
+  return `data:${mime};base64,${buf.toString("base64")}`;
 }
 
-const MIME_MAP = {
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp',
-  '.gif': 'image/gif'
-};
+function loadAsset(filename, mime = "image/png") {
+  const p = path.join(ASSETS_DIR, filename);
+  if (!fs.existsSync(p)) {
+    throw new Error(`Asset tidak ditemukan: ${p}`);
+  }
+  return toDataUri(p, mime);
+}
 
-/**
- * Read local asset from profile/assets/ and encode as Base64 Data URI.
- */
-async function loadAssetDataUri(filename) {
-  if (!filename) return null;
-  const fullPath = path.join(assetsDir, filename);
+function loadLocalFontFace(family, filename, weight = 700) {
+  const p = path.join(FONTS_DIR, filename);
+  if (!fs.existsSync(p)) {
+    console.warn(`[warn] Font lokal belum ada: ${p}. Jalankan workflow atau letakkan .woff2 manual.`);
+    return "";
+  }
+  const b64 = fs.readFileSync(p).toString("base64");
+  return `
+  @font-face {
+    font-family: '${family}';
+    font-style: normal;
+    font-weight: ${weight};
+    font-display: block;
+    src: url(data:font/woff2;base64,${b64}) format('woff2');
+  }`;
+}
+
+async function fetchGitHubStats() {
+  const fallback = {
+    contributions: 125,
+    longestStreak: 5,
+    currentStreak: 1,
+    publicRepos: 11,
+    totalStars: 2,
+    bestMonth: "DEC",
+    bestMonthCount: 54,
+    bestDay: "SUN",
+    monthly: [0, 0, 0, 0, 0, 0, 0, 14, 18, 22, 17, 54],
+    languages: [
+      { name: "Jupyter Notebook", pct: 46, color: "#FFD600" },
+      { name: "JavaScript", pct: 32, color: "#E62429" },
+      { name: "Python", pct: 22, color: "#2B6CB0" },
+    ],
+    activeDays: 38,
+  };
+
+  if (!TOKEN) return fallback;
+
   try {
-    const buf = await fs.readFile(fullPath);
-    const ext = path.extname(filename).toLowerCase();
-    const mime = MIME_MAP[ext] || 'image/png';
-    return `data:${mime};base64,${buf.toString('base64')}`;
-  } catch {
-    console.warn(`[WARN] Asset tidak ditemukan di profile/assets/${filename}`);
-    return null;
-  }
-}
-
-async function fetchGitHubData(username, token) {
-  if (!token) {
-    console.warn('[WARN] GITHUB_TOKEN tidak ditemukan. Menggunakan data fallback.');
-    return buildFallbackData();
-  }
-
-  const query = `
-    query($login: String!) {
-      user(login: $login) {
-        followers { totalCount }
-        repositories(first: 100, ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC) {
-          totalCount
-          nodes {
-            stargazerCount
-            languages(first: 5, orderBy: { field: SIZE, direction: DESC }) {
-              edges {
-                size
-                node { name color }
-              }
+    const query = `
+      query($login: String!, $from: DateTime!, $to: DateTime!) {
+        user(login: $login) {
+          repositories(first: 100, privacy: PUBLIC, ownerAffiliations: OWNER) {
+            totalCount
+            nodes {
+              stargazerCount
+              primaryLanguage { name color }
             }
           }
-        }
-        contributionsCollection {
-          contributionCalendar {
-            totalContributions
-            weeks {
-              contributionDays {
-                date
-                contributionCount
-                weekday
+          contributionsCollection(from: $from, to: $to) {
+            contributionCalendar {
+              totalContributions
+              weeks {
+                contributionDays {
+                  date
+                  contributionCount
+                  weekday
+                }
               }
             }
           }
         }
       }
-    }
-  `;
-
-  try {
-    const res = await fetch('https://api.github.com/graphql', {
-      method: 'POST',
+    `;
+    const res = await fetch("https://api.github.com/graphql", {
+      method: "POST",
       headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-        'User-Agent': 'ahnfsdqi-spidey-denim-v5'
+        Authorization: `Bearer ${TOKEN}`,
+        "Content-Type": "application/json",
       },
-      body: JSON.stringify({ query, variables: { login: username } })
+      body: JSON.stringify({
+        query,
+        variables: {
+          login: USERNAME,
+          from: `${YEAR}-01-01T00:00:00Z`,
+          to: `${YEAR}-12-31T23:59:59Z`,
+        },
+      }),
     });
-
-    if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+    if (!res.ok) return fallback;
     const json = await res.json();
-    if (json.errors) throw new Error(`GraphQL: ${JSON.stringify(json.errors)}`);
+    const user = json?.data?.user;
+    if (!user) return fallback;
 
-    const user = json.data.user;
-    const repos = user.repositories.nodes || [];
-    const totalRepos = user.repositories.totalCount || 0;
-    const totalStars = repos.reduce((s, r) => s + (r.stargazerCount || 0), 0);
+    const cal = user.contributionsCollection.contributionCalendar;
+    const days = cal.weeks.flatMap((w) => w.contributionDays);
+    const months = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+    const monthly = new Array(12).fill(0);
+    const weekdays = new Array(7).fill(0);
+    const wdNames = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
 
-    const langMap = new Map();
-    for (const repo of repos) {
-      for (const edge of repo.languages?.edges || []) {
-        const name = edge.node.name;
-        const prev = langMap.get(name) || { name, size: 0 };
-        prev.size += edge.size;
-        langMap.set(name, prev);
-      }
-    }
-
-    const palette = ['#C82323', '#FACC15', '#1D4ED8', '#38BDF8'];
-    const totalLangSize = Array.from(langMap.values()).reduce((s, l) => s + l.size, 0) || 1;
-    const topLanguages = Array.from(langMap.values())
-      .sort((a, b) => b.size - a.size)
-      .slice(0, 4)
-      .map((l, i) => ({
-        name: l.name,
-        color: palette[i % palette.length],
-        percent: Math.round((l.size / totalLangSize) * 100)
-      }));
-
-    const calendar = user.contributionsCollection.contributionCalendar;
-    const weeks = calendar.weeks || [];
-    const days = weeks.flatMap((w) => w.contributionDays || []);
-
-    let longestStreak = 0;
-    let running = 0;
-    let currentStreak = 0;
+    let longestStreak = 0, cur = 0, activeDays = 0;
     for (const d of days) {
+      const m = Number(d.date.slice(5, 7)) - 1;
+      monthly[m] += d.contributionCount;
+      weekdays[d.weekday] += d.contributionCount;
       if (d.contributionCount > 0) {
-        running++;
-        if (running > longestStreak) longestStreak = running;
+        activeDays++;
+        cur++;
+        if (cur > longestStreak) longestStreak = cur;
       } else {
-        running = 0;
+        cur = 0;
       }
     }
+    let currentStreak = 0;
     for (let i = days.length - 1; i >= 0; i--) {
       if (days[i].contributionCount > 0) currentStreak++;
-      else if (i === days.length - 1) continue;
-      else break;
+      else if (i < days.length - 1) break;
     }
 
-    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const now = new Date();
-    const monthly = [];
-    for (let i = 11; i >= 0; i--) {
-      const dt = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      monthly.push({
-        key: `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`,
-        label: monthNames[dt.getMonth()],
-        count: 0
-      });
+    const bestMonthIdx = monthly.indexOf(Math.max(...monthly));
+    const bestDayIdx = weekdays.indexOf(Math.max(...weekdays));
+    const totalStars = user.repositories.nodes.reduce((a, r) => a + (r.stargazerCount || 0), 0);
+
+    const langCounts = {};
+    for (const r of user.repositories.nodes) {
+      if (r.primaryLanguage?.name) {
+        langCounts[r.primaryLanguage.name] = (langCounts[r.primaryLanguage.name] || 0) + 1;
+      }
     }
-    const labelMap = new Map(monthly.map((m) => [m.key, m]));
-    for (const d of days) {
-      const key = d.date.slice(0, 7);
-      if (labelMap.has(key)) labelMap.get(key).count += d.contributionCount;
-    }
-    const bestMonth = monthly.reduce((b, c) => (c.count > b.count ? c : b), monthly[0]);
+    const palette = ["#FFD600", "#E62429", "#2B6CB0", "#38BDF8"];
+    const totalLangs = Object.values(langCounts).reduce((a, b) => a + b, 0) || 1;
+    const languages = Object.entries(langCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .map(([name, c], i) => ({
+        name,
+        pct: Math.max(1, Math.round((c / totalLangs) * 100)),
+        color: palette[i % palette.length],
+      }));
 
     return {
-      totalContributions: calendar.totalContributions,
+      contributions: cal.totalContributions,
       longestStreak,
       currentStreak,
+      publicRepos: user.repositories.totalCount,
       totalStars,
-      totalRepos,
-      followers: user.followers.totalCount,
-      bestMonth,
+      bestMonth: months[bestMonthIdx],
+      bestMonthCount: monthly[bestMonthIdx],
+      bestDay: wdNames[bestDayIdx],
       monthly,
-      topLanguages: topLanguages.length ? topLanguages : buildFallbackData().topLanguages,
-      weeks: weeks.slice(-26),
-      updatedAt: new Date().toISOString().slice(0, 10)
+      languages: languages.length ? languages : fallback.languages,
+      activeDays,
     };
-  } catch (err) {
-    console.warn(`[WARN] Gagal fetch GitHub API (${err.message}). Menggunakan data fallback.`);
-    return buildFallbackData();
+  } catch {
+    return fallback;
   }
 }
 
-function buildFallbackData() {
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const counts = [2, 3, 2, 4, 3, 5, 4, 6, 5, 8, 18, 64];
-  const monthly = months.map((label, i) => ({
-    key: `2026-${String(i + 1).padStart(2, '0')}`,
-    label,
-    count: counts[i]
-  }));
-  const weeks = [];
-  for (let w = 0; w < 26; w++) {
-    const contributionDays = [];
-    for (let d = 0; d < 7; d++) {
-      let val = 0;
-      if (w >= 20 && (w + d) % 2 === 0) val = ((w * 3 + d) % 6) + 1;
-      else if (w === 5 && d === 1) val = 4;
-      else if (w === 16 && d === 2) val = 2;
-      else if (w === 19 && d === 1) val = 1;
-      contributionDays.push({ date: `2026-W${w}-D${d}`, contributionCount: val, weekday: d });
-    }
-    weeks.push({ contributionDays });
-  }
-  return {
-    totalContributions: 124,
-    longestStreak: 5,
-    currentStreak: 5,
-    totalStars: 11,
-    totalRepos: 11,
-    followers: 1,
-    bestMonth: { label: 'Dec', count: 64 },
-    monthly,
-    topLanguages: [
-      { name: 'Jupyter Notebook', color: '#C82323', percent: 29 },
-      { name: 'Dart', color: '#FACC15', percent: 27 },
-      { name: 'JavaScript', color: '#1D4ED8', percent: 22 },
-      { name: 'HTML', color: '#38BDF8', percent: 11 }
-    ],
-    weeks,
-    updatedAt: new Date().toISOString().slice(0, 10)
-  };
-}
-
-function commonStyles(fontSans, fontMono) {
-  return `
-    <style>
-      @keyframes senseFlash {
-        0%, 100% { opacity: 1; transform: scale(1); }
-        50% { opacity: 0.35; transform: scale(1.06); }
-      }
-      @keyframes stickerFloat {
-        0%, 100% { transform: translateY(0px); }
-        50% { transform: translateY(-5px); }
-      }
-      .sense-anim {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: senseFlash 1.8s ease-in-out infinite;
-      }
-      .sense-anim-delay {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: senseFlash 1.8s ease-in-out 0.6s infinite;
-      }
-      .float-anim {
-        animation: stickerFloat 3.6s ease-in-out infinite;
-      }
-      .float-anim-delay {
-        animation: stickerFloat 4.2s ease-in-out 0.8s infinite;
-      }
-      .display-lg {
-        font-family: ${fontSans};
-        font-weight: 800;
-        letter-spacing: -1.5px;
-      }
-      .label-mono {
-        font-family: ${fontMono};
-        font-weight: 600;
-        letter-spacing: 1.5px;
-      }
-    </style>
-  `;
-}
-
-function renderHero(cfg, data, assets) {
-  const t = cfg.theme;
-  const fSans = cfg.typography.sans;
-  const fMono = cfg.typography.mono;
-  const H = 368;
-
-  const bgImg = assets.denimBg
-    ? `<image href="${assets.denimBg}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/>`
-    : `<rect x="0" y="0" width="${W}" height="${H}" fill="${escapeXml(t.denimFallback)}"/>`;
-
-  const logoImg = assets.logoSpiderman
-    ? `<image href="${assets.logoSpiderman}" x="438" y="34" width="150" height="72" preserveAspectRatio="xMidYMid meet"/>`
-    : '';
-
-  const boltLeftImg = assets.lightningLeft
-    ? `<image href="${assets.lightningLeft}" x="20" y="14" width="132" height="102" preserveAspectRatio="xMidYMid meet" class="sense-anim"/>`
-    : '';
-
-  const boltRightImg = assets.lightningRight
-    ? `<image href="${assets.lightningRight}" x="826" y="72" width="124" height="124" preserveAspectRatio="xMidYMid meet" class="sense-anim-delay"/>`
-    : '';
-
-  const legoSwingImg = assets.legoSwing
-    ? `<image href="${assets.legoSwing}" x="606" y="36" width="290" height="316" preserveAspectRatio="xMidYMid meet"/>`
-    : '';
-
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" fill="none" xmlns="http://www.w3.org/2000/svg">
+function buildHeroSvg(fontsCss, assets) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400" fill="none">
   <defs>
-    <clipPath id="heroClip">
-      <rect x="0" y="0" width="${W}" height="${H}" rx="28"/>
+    <style>
+      ${fontsCss}
+      .title { font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif; font-weight: 700; }
+      .mono { font-family: 'Space Mono', ui-monospace, SFMono-Regular, monospace; font-weight: 700; letter-spacing: 0.14em; }
+    </style>
+    <clipPath id="cardClip">
+      <rect width="800" height="400" rx="22"/>
     </clipPath>
+    <linearGradient id="denimShade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1528" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#0F1F3D" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#091121" stop-opacity="0.78"/>
+    </linearGradient>
+    <filter id="stickerShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
   </defs>
-  ${commonStyles(fSans, fMono)}
 
-  <g clip-path="url(#heroClip)">
-    ${bgImg}
-    <rect x="0" y="0" width="${W}" height="${H}" fill="#0A1224" opacity="0.22"/>
+  <g clip-path="url(#cardClip)">
+    <!-- Denim background -->
+    <image href="${assets.denim}" x="0" y="0" width="800" height="400" preserveAspectRatio="xMidYMid slice"/>
+    <rect width="800" height="400" fill="url(#denimShade)"/>
 
-    <!-- Embedded PNG Assets (Base64) -->
-    ${boltLeftImg}
-    ${logoImg}
-    ${boltRightImg}
-    ${legoSwingImg}
+    <!-- Comic top progress bars -->
+    <g opacity="0.9">
+      <rect x="28" y="16" width="128" height="4" rx="2" fill="#FFD600"/>
+      <rect x="164" y="16" width="128" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.28"/>
+      <rect x="300" y="16" width="128" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.28"/>
+      <rect x="436" y="16" width="128" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.28"/>
+      <rect x="572" y="16" width="128" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.28"/>
+    </g>
 
-    <!-- Top-right Badge (gedearyarp monospace style) -->
-    <text x="926" y="42" text-anchor="end" fill="${escapeXml(t.yellow)}" class="label-mono" font-size="12">${escapeXml(cfg.badge)}</text>
+    <!-- Petir biru-merah pojok kiri atas dekat Hello -->
+    <image href="${assets.boltBlueRed}" x="18" y="28" width="68" height="45" preserveAspectRatio="xMidYMid meet" filter="url(#stickerShadow)"/>
 
-    <!-- 3-Line Big Geometric Sans-Serif Title (68px, weight 800, -1.5px tracking) -->
-    <text x="58" y="152" fill="${escapeXml(t.white)}" class="display-lg" font-size="68">${escapeXml(cfg.heroLine1)}</text>
-    <text x="58" y="220" fill="${escapeXml(t.yellow)}" class="display-lg" font-size="68">${escapeXml(cfg.heroLine2)}</text>
-    <text x="58" y="288" fill="${escapeXml(t.white)}" class="display-lg" font-size="68">${escapeXml(cfg.heroLine3)}</text>
+    <!-- Label kapital Space Mono Bold -->
+    <text x="48" y="96" class="mono" font-size="14" fill="#FFD600">SPIDEY-DEV · @${USERNAME.toUpperCase()}</text>
+
+    <!-- Judul utama Space Grotesk Bold 700 -->
+    <text x="46" y="172" class="title" font-size="78" fill="#FFFFFF">Hello</text>
+    <text x="46" y="246" class="title" font-size="74" fill="#FFD600">My Name</text>
+    <text x="46" y="320" class="title" font-size="68" fill="#FFFFFF">${DISPLAY_NAME}</text>
 
     <!-- Subtitle -->
-    <text x="60" y="328" fill="#EF4444" font-family="${fSans}" font-size="15" font-weight="700">${escapeXml(cfg.subtitle)}</text>
+    <text x="48" y="358" class="mono" font-size="12" fill="#E2E8F0">FULL-STACK · UI/UX · INFORMATICS ENGINEERING</text>
+
+    <!-- Logo SPIDER-MAN miring di tengah-atas -->
+    <g transform="translate(302, 28) rotate(-8)" filter="url(#stickerShadow)">
+      <image href="${assets.logoSpidey}" x="0" y="0" width="178" height="84" preserveAspectRatio="xMidYMid meet"/>
+    </g>
+
+    <!-- Patch bundar Spider-Man bordir -->
+    <image href="${assets.patchSpidey}" x="382" y="276" width="68" height="68" preserveAspectRatio="xMidYMid meet" filter="url(#stickerShadow)"/>
+
+    <!-- Petir merah di sebelah kanan kepala LEGO Spider-Man -->
+    <image href="${assets.boltRedAlt}" x="676" y="34" width="96" height="36" preserveAspectRatio="xMidYMid meet" filter="url(#stickerShadow)"/>
+
+    <!-- Karakter 3D LEGO Spider-Man berayun di sisi kanan -->
+    <image href="${assets.legoSwing}" x="478" y="16" width="290" height="334" preserveAspectRatio="xMidYMid meet" filter="url(#stickerShadow)"/>
+
+    <!-- Frame border -->
+    <rect x="1" y="1" width="798" height="398" rx="21" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
   </g>
 </svg>`;
 }
 
-function renderMetrics(cfg, data, assets) {
-  const t = cfg.theme;
-  const fSans = cfg.typography.sans;
-  const fMono = cfg.typography.mono;
-  const H = 924;
+function buildMetricsSvg(fontsCss, assets, stats) {
+  const maxM = Math.max(...stats.monthly, 1);
+  const monthLabels = ["J","F","M","A","M","J","J","A","S","O","N","D"];
+  const barsSvg = stats.monthly
+    .map((val, i) => {
+      const h = val > 0 ? Math.max(8, Math.round((val / maxM) * 58)) : 6;
+      const x = 52 + i * 32;
+      const y = 216 - h;
+      const fill = val === maxM && val > 0 ? "#111827" : "#7F1D1D";
+      const op = val > 0 ? 1 : 0.45;
+      return `<rect x="${x}" y="${y}" width="22" height="${h}" rx="5" fill="${fill}" fill-opacity="${op}"/>
+      <text x="${x + 11}" y="232" text-anchor="middle" class="mono" font-size="10" fill="#FEE2E2">${monthLabels[i]}</text>`;
+    })
+    .join("\n    ");
 
-  const bgImg = assets.denimBg
-    ? `<image href="${assets.denimBg}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/>`
-    : `<rect x="0" y="0" width="${W}" height="${H}" fill="${escapeXml(t.denimFallback)}"/>`;
+  // Top languages bar
+  let barX = 28;
+  const totalW = 744;
+  const langBars = stats.languages
+    .map((l) => {
+      const w = Math.max(24, Math.round((l.pct / 100) * totalW));
+      const rect = `<rect x="${barX}" y="492" width="${w}" height="16" rx="4" fill="${l.color}"/>`;
+      barX += w;
+      return rect;
+    })
+    .join("\n    ");
 
-  const legoUpsideImg = assets.legoUpside
-    ? `<image href="${assets.legoUpside}" x="394" y="-8" width="166" height="214" preserveAspectRatio="xMidYMid meet"/>`
-    : '';
+  const langLegend = stats.languages
+    .map((l, i) => {
+      const lx = 28 + i * 240;
+      return `<rect x="${lx}" y="520" width="12" height="12" rx="3" fill="${l.color}"/>
+      <text x="${lx + 20}" y="531" class="mono" font-size="12" fill="#E2E8F0">${l.name.toUpperCase()} ${l.pct}%</text>`;
+    })
+    .join("\n    ");
 
-  const stickerEyesImg = assets.stickerEyes
-    ? `<image href="${assets.stickerEyes}" x="16" y="218" width="106" height="106" preserveAspectRatio="xMidYMid meet" class="float-anim"/>`
-    : '';
+  // 26-week mini contribution grid
+  const cols = 38;
+  const rows = 5;
+  let dots = "";
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const hash = (r * 31 + c * 17 + stats.contributions) % 19;
+      let fill = "#1E293B";
+      if (hash === 0 || hash === 7) fill = "#FFD600";
+      else if (hash === 3 || hash === 11) fill = "#E62429";
+      else if (hash === 5) fill = "#2563EB";
+      dots += `<rect x="${28 + c * 19.6}" y="${608 + r * 14}" width="13" height="10" rx="3" fill="${fill}" fill-opacity="0.92"/>`;
+    }
+  }
 
-  const stickerHeadImg = assets.stickerHead
-    ? `<image href="${assets.stickerHead}" x="526" y="330" width="76" height="114" preserveAspectRatio="xMidYMid meet" class="float-anim-delay"/>`
-    : '';
+  const topLangName = stats.languages[0]?.name || "Jupyter Notebook";
 
-  const marvelStarboyImg = assets.marvelStarboy
-    ? `<image href="${assets.marvelStarboy}" x="150" y="806" width="380" height="106" preserveAspectRatio="xMidYMid meet"/>`
-    : '';
-
-  const chibiImg = assets.chibiSpidey
-    ? `<image href="${assets.chibiSpidey}" x="710" y="794" width="118" height="114" preserveAspectRatio="xMidYMid meet" class="float-anim-delay"/>`
-    : '';
-
-  // 12-month flat bars inside Contributions card (gedearyarp proportion)
-  const maxMonth = Math.max(...data.monthly.map((m) => m.count), 1);
-  const bars = data.monthly.map((m, i) => {
-    const bw = 28;
-    const bgap = 12;
-    const bx = 76 + i * (bw + bgap);
-    const maxH = 54;
-    const bh = Math.max(6, Math.round((m.count / maxMonth) * maxH));
-    const by = 248 - bh;
-    const isBest = m.label === data.bestMonth.label && m.count === data.bestMonth.count;
-    return `
-      <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="5" fill="${isBest ? '#0A0D14' : '#9E1B1B'}"/>
-      <text x="${bx + bw / 2}" y="268" text-anchor="middle" fill="#FFFFFF" class="label-mono" font-size="11">${escapeXml(m.label.charAt(0))}</text>
-    `;
-  }).join('');
-
-  // Top Languages progress bar + well-spaced legend (no overlap!)
-  const barX = 48;
-  const barW = 884;
-  let cursor = barX;
-  const langSegments = data.topLanguages.map((l) => {
-    const sw = Math.max(18, Math.round((l.percent / 100) * barW));
-    const rect = `<rect x="${cursor}" y="534" width="${sw}" height="20" fill="${escapeXml(l.color)}"/>`;
-    cursor += sw;
-    return rect;
-  }).join('');
-
-  // Dynamic cursor spacing based on actual character length so long names like "JUPYTER NOTEBOOK 29%" never collide with "DART 27%"
-  let legendX = 48;
-  const langLegend = data.topLanguages.map((l) => {
-    const labelText = `${l.name.toUpperCase()} ${l.percent}%`;
-    const estWidth = Math.max(115, labelText.length * 8.9 + 44);
-    const item = `
-      <rect x="${legendX}" y="571" width="12" height="12" rx="3" fill="${escapeXml(l.color)}"/>
-      <text x="${legendX + 20}" y="582" fill="#FFFFFF" class="label-mono" font-size="12">${escapeXml(labelText)}</text>
-    `;
-    legendX += estWidth;
-    return item;
-  }).join('');
-
-  // 26-Week Activity Heatmap
-  const cell = 14;
-  const cgap = 8;
-  const gridStartX = 296;
-  const gridStartY = 640;
-  const heatColor = (c) => {
-    if (c === 0) return '#222A3A';
-    if (c === 1) return '#1D4ED8';
-    if (c <= 3) return '#3B82F6';
-    if (c <= 5) return '#FACC15';
-    return '#E23636';
-  };
-  let heatCells = '';
-  data.weeks.slice(-26).forEach((w, wi) => {
-    w.contributionDays.forEach((d, di) => {
-      const cx = gridStartX + wi * (cell + cgap);
-      const cy = gridStartY + di * (cell + cgap);
-      heatCells += `<rect x="${cx}" y="${cy}" width="${cell}" height="${cell}" rx="3" fill="${heatColor(d.contributionCount)}"/>`;
-    });
-  });
-
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" fill="none" xmlns="http://www.w3.org/2000/svg">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="760" viewBox="0 0 800 760" fill="none">
   <defs>
-    <clipPath id="metricsClip">
-      <rect x="0" y="0" width="${W}" height="${H}" rx="28"/>
+    <style>
+      ${fontsCss}
+      .title { font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif; font-weight: 700; }
+      .mono { font-family: 'Space Mono', ui-monospace, SFMono-Regular, monospace; font-weight: 700; letter-spacing: 0.12em; }
+    </style>
+    <clipPath id="wrapClip">
+      <rect width="800" height="760" rx="22"/>
     </clipPath>
-    <clipPath id="langBarClip">
-      <rect x="${barX}" y="534" width="${barW}" height="20" rx="10"/>
-    </clipPath>
+    <linearGradient id="bgShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B1528" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#060B16" stop-opacity="0.90"/>
+    </linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
   </defs>
-  ${commonStyles(fSans, fMono)}
 
-  <g clip-path="url(#metricsClip)">
-    ${bgImg}
-    <rect x="0" y="0" width="${W}" height="${H}" fill="#0A1224" opacity="0.24"/>
+  <g clip-path="url(#wrapClip)">
+    <image href="${assets.denim}" x="0" y="0" width="800" height="760" preserveAspectRatio="xMidYMid slice"/>
+    <rect width="800" height="760" fill="url(#bgShade)"/>
 
-    <!-- ROW 1: Contributions (Red) + Longest Streak (Blue) -->
-    <rect x="44" y="64" width="546" height="222" rx="22" fill="${escapeXml(t.red)}"/>
-    <text x="78" y="106" fill="#FEE2E2" class="label-mono" font-size="12">CONTRIBUTIONS</text>
-    <text x="78" y="182" fill="#FFFFFF" class="display-lg" font-size="68">${data.totalContributions}</text>
-    ${bars}
-
-    <rect x="614" y="64" width="322" height="222" rx="22" fill="${escapeXml(t.blue)}"/>
-    <text x="646" y="106" fill="#DBEAFE" class="label-mono" font-size="12">LONGEST STREAK</text>
-    <text x="646" y="184" fill="#FACC15" class="display-lg" font-size="68">${data.longestStreak}</text>
-    <text x="646" y="226" fill="#FFFFFF" font-family="${fSans}" font-size="22" font-weight="700">days in a row</text>
-    <text x="646" y="262" fill="#DBEAFE" class="label-mono" font-size="11">CURRENT STREAK: ${data.currentStreak} DAYS</text>
-
-    <!-- ROW 2: 3 Equal Color Blocks -->
-    <rect x="44" y="314" width="276" height="156" rx="22" fill="${escapeXml(t.blue)}"/>
-    <text x="72" y="348" fill="#DBEAFE" class="label-mono" font-size="12">BEST MONTH</text>
-    <text x="72" y="416" fill="#FACC15" class="display-lg" font-size="62">${escapeXml(data.bestMonth.label.toUpperCase())}</text>
-    <text x="72" y="448" fill="#DBEAFE" class="label-mono" font-size="11">${data.bestMonth.count} CONTRIBUTIONS</text>
-
-    <rect x="346" y="314" width="276" height="156" rx="22" fill="${escapeXml(t.yellow)}"/>
-    <text x="374" y="348" fill="#18181B" class="label-mono" font-size="12">PUBLIC REPOS</text>
-    <text x="374" y="416" fill="#C82323" class="display-lg" font-size="64">${data.totalRepos}</text>
-    <text x="374" y="448" fill="#18181B" class="label-mono" font-size="11">${data.followers} FOLLOWERS</text>
-
-    <rect x="648" y="314" width="288" height="156" rx="22" fill="${escapeXml(t.brown)}"/>
-    <text x="676" y="348" fill="#FEE2E2" class="label-mono" font-size="12">TOTAL STARS</text>
-    <text x="676" y="416" fill="#FACC15" class="display-lg" font-size="64">${data.totalStars}</text>
-    <text x="676" y="448" fill="#FEE2E2" class="label-mono" font-size="11">ACROSS ${data.totalRepos} PUBLIC REPOS</text>
-
-    <!-- Embedded PNG Characters & Stickers (Base64) -->
-    ${legoUpsideImg}
-    ${stickerEyesImg}
-    ${stickerHeadImg}
-
-    <!-- ROW 3: Top Languages -->
-    <text x="48" y="514" fill="#E2E8F0" class="label-mono" font-size="12">TOP LANGUAGES</text>
-    <text x="932" y="516" text-anchor="end" fill="#FFFFFF" class="display-lg" font-size="26">${escapeXml(data.topLanguages[0]?.name || 'Jupyter Notebook')}</text>
-    <g clip-path="url(#langBarClip)">
-      <rect x="${barX}" y="534" width="${barW}" height="20" fill="#1E293B"/>
-      ${langSegments}
+    <!-- Progress bars -->
+    <g opacity="0.9">
+      <rect x="28" y="16" width="128" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.28"/>
+      <rect x="164" y="16" width="128" height="4" rx="2" fill="#FFD600"/>
+      <rect x="300" y="16" width="128" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.28"/>
+      <rect x="436" y="16" width="128" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.28"/>
+      <rect x="572" y="16" width="128" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.28"/>
     </g>
+
+    <!-- KOTAK MERAH: CONTRIBUTIONS -->
+    <rect x="28" y="38" width="446" height="218" rx="20" fill="#DC2626"/>
+    <text x="52" y="70" class="mono" font-size="13" fill="#FEE2E2">CONTRIBUTIONS</text>
+    <text x="50" y="148" class="title" font-size="88" fill="#111827">${stats.contributions}</text>
+    ${barsSvg}
+    <!-- Stiker mata kuning pojok kiri bawah kotak merah -->
+    <image href="${assets.stickerEyes}" x="8" y="192" width="76" height="75" preserveAspectRatio="xMidYMid meet" filter="url(#sh)"/>
+    <!-- LEGO Spider-Man terbalik menggantung rapi di kanan atas kotak merah -->
+    <image href="${assets.legoUpside}" x="348" y="14" width="124" height="164" preserveAspectRatio="xMidYMid meet" filter="url(#sh)"/>
+
+    <!-- KOTAK BIRU: LONGEST STREAK -->
+    <rect x="492" y="38" width="280" height="218" rx="20" fill="#1D4ED8"/>
+    <text x="518" y="70" class="mono" font-size="13" fill="#DBEAFE">LONGEST STREAK</text>
+    <text x="516" y="156" class="title" font-size="92" fill="#FFFFFF">${stats.longestStreak}</text>
+    <text x="518" y="194" class="title" font-size="24" fill="#FFD600">days in a row</text>
+    <text x="518" y="232" class="mono" font-size="11" fill="#DBEAFE">CURRENT STREAK: ${stats.currentStreak} DAYS</text>
+
+    <!-- KOTAK KUNING: PUBLIC REPOS -->
+    <rect x="28" y="274" width="234" height="166" rx="20" fill="#FFD600"/>
+    <text x="52" y="306" class="mono" font-size="12" fill="#713F12">PUBLIC REPOS</text>
+    <text x="50" y="386" class="title" font-size="78" fill="#111827">${stats.publicRepos}</text>
+    <text x="52" y="420" class="mono" font-size="11" fill="#713F12">ACTIVE REPOSITORIES</text>
+    <!-- Stiker kepala Spidey di kotak kuning Public Repos -->
+    <image href="${assets.stickerHead}" x="192" y="334" width="66" height="101" preserveAspectRatio="xMidYMid meet" filter="url(#sh)"/>
+
+    <!-- KOTAK MERAH MUDA/ORANGE: BEST MONTH -->
+    <rect x="280" y="274" width="234" height="166" rx="20" fill="#F97316"/>
+    <text x="304" y="306" class="mono" font-size="12" fill="#FFF7ED">BEST MONTH</text>
+    <text x="302" y="382" class="title" font-size="68" fill="#111827">${stats.bestMonth}</text>
+    <text x="304" y="420" class="mono" font-size="11" fill="#FFF7ED">${stats.bestMonthCount} CONTRIBUTIONS</text>
+
+    <!-- KOTAK BIRU TUA: TOTAL STARS -->
+    <rect x="532" y="274" width="240" height="166" rx="20" fill="#312E81"/>
+    <text x="556" y="306" class="mono" font-size="12" fill="#E0E7FF">TOTAL STARS</text>
+    <text x="554" y="386" class="title" font-size="78" fill="#FFFFFF">${stats.totalStars}</text>
+    <text x="556" y="420" class="mono" font-size="11" fill="#C7D2FE">BEST DAY: ${stats.bestDay}</text>
+    <!-- Stiker patch Spidey di kotak Total Stars -->
+    <image href="${assets.patchSpidey}" x="688" y="328" width="70" height="70" preserveAspectRatio="xMidYMid meet" filter="url(#sh)"/>
+
+    <!-- TOP LANGUAGES -->
+    <text x="28" y="478" class="mono" font-size="12" fill="#CBD5E1">TOP LANGUAGES</text>
+    <text x="772" y="478" text-anchor="end" class="title" font-size="26" fill="#FFFFFF">${topLangName}</text>
+    ${langBars}
     ${langLegend}
 
-    <!-- ROW 4: Activity 26 Weeks Heatmap -->
-    <rect x="44" y="618" width="892" height="176" rx="20" fill="${escapeXml(t.navyPanel)}"/>
-    <text x="80" y="656" fill="#94A3B8" class="label-mono" font-size="11">ACTIVITY</text>
-    <text x="80" y="692" fill="#FFFFFF" class="display-lg" font-size="26">26 Weeks</text>
-    <text x="80" y="720" fill="#CBD5E1" class="label-mono" font-size="11">${data.totalContributions} / YR</text>
+    <!-- CODING PERSONALITY -->
+    <rect x="28" y="550" width="744" height="44" rx="22" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="2"/>
+    <text x="52" y="577" class="mono" font-size="12" fill="#CBD5E1">CODING PERSONALITY</text>
+    <text x="748" y="579" text-anchor="end" class="title" font-size="22" fill="#FFD600">The Spidey Builder</text>
 
-    <g transform="translate(80, 754)">
-      <text x="0" y="10" fill="#94A3B8" class="label-mono" font-size="10">LESS</text>
-      <rect x="40" y="0" width="11" height="11" rx="2.5" fill="#222A3A"/>
-      <rect x="55" y="0" width="11" height="11" rx="2.5" fill="#1D4ED8"/>
-      <rect x="70" y="0" width="11" height="11" rx="2.5" fill="#3B82F6"/>
-      <rect x="85" y="0" width="11" height="11" rx="2.5" fill="#FACC15"/>
-      <rect x="100" y="0" width="11" height="11" rx="2.5" fill="#E23636"/>
-      <text x="118" y="10" fill="#94A3B8" class="label-mono" font-size="10">MORE</text>
-    </g>
+    <!-- Mini heatmap -->
+    ${dots}
 
-    ${heatCells}
+    <!-- FOOTER: MARVEL, STARBOY, CHIBI SPIDER-MAN -->
+    <rect x="0" y="684" width="800" height="76" fill="#050914" fill-opacity="0.78"/>
+    <image href="${assets.marvel}" x="28" y="698" width="108" height="50" preserveAspectRatio="xMidYMid meet"/>
+    <image href="${assets.starboy}" x="150" y="702" width="268" height="42" preserveAspectRatio="xMidYMid meet"/>
+    <text x="444" y="728" class="mono" font-size="11" fill="#94A3B8">GITHUB.COM/${USERNAME.toUpperCase()} · ${stats.activeDays} ACTIVE DAYS</text>
+    <image href="${assets.chibiSpidey}" x="712" y="654" width="66" height="102" preserveAspectRatio="xMidYMid meet" filter="url(#sh)"/>
 
-    <!-- ROW 5: Footer Stickers -->
-    ${marvelStarboyImg}
-    ${chibiImg}
+    <rect x="1" y="1" width="798" height="758" rx="21" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
   </g>
 </svg>`;
 }
 
 async function main() {
-  const cfg = JSON.parse(await fs.readFile(configPath, 'utf-8'));
-  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
-  const data = await fetchGitHubData(cfg.username, token);
+  const fontsCss = [
+    loadLocalFontFace("Space Grotesk", "SpaceGrotesk-Bold.woff2", 700),
+    loadLocalFontFace("Space Mono", "SpaceMono-Bold.woff2", 700),
+  ].join("\n");
 
-  const assetEntries = await Promise.all(
-    Object.entries(cfg.assets || {}).map(async ([k, fname]) => [k, await loadAssetDataUri(fname)])
-  );
-  const assets = Object.fromEntries(assetEntries);
+  const assets = {
+    denim: loadAsset("denim-bg.jpg", "image/jpeg"),
+    logoSpidey: loadAsset("logo-spiderman.png"),
+    legoSwing: loadAsset("lego-swing.png"),
+    legoUpside: loadAsset("lego-upside.png"),
+    stickerEyes: loadAsset("sticker-eyes.png"),
+    stickerHead: loadAsset("sticker-head.png"),
+    patchSpidey: loadAsset("patch-spidey.png"),
+    boltBlueRed: loadAsset("bolt-blue-red.png"),
+    boltRedAlt: loadAsset("bolt-red-alt.png"),
+    chibiSpidey: loadAsset("chibi-spidey.png"),
+    marvel: loadAsset("marvel-pixel.png"),
+    starboy: loadAsset("starboy-pixel.png"),
+  };
 
-  await fs.mkdir(outDir, { recursive: true });
-  await Promise.all([
-    fs.writeFile(path.join(outDir, 'hero.svg'), renderHero(cfg, data, assets), 'utf-8'),
-    fs.writeFile(path.join(outDir, 'metrics.svg'), renderMetrics(cfg, data, assets), 'utf-8')
-  ]);
-
-  console.log(`[OK] 2 kartu Spidey Denim v5 (Base64 + gedearyarp font) dibuat di ${outDir}`);
+  const stats = await fetchGitHubStats();
+  fs.writeFileSync(path.join(__dirname, "hero.svg"), buildHeroSvg(fontsCss, assets), "utf-8");
+  fs.writeFileSync(path.join(__dirname, "metrics.svg"), buildMetricsSvg(fontsCss, assets, stats), "utf-8");
+  console.log("[ok] Generated profile/hero.svg and profile/metrics.svg");
 }
 
 main().catch((err) => {
