@@ -196,8 +196,8 @@ function buildHeroSvg(fontsCss, assets) {
       ${fontsCss}
       .hero-title {
         font-family: 'Cal Sans', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        font-weight: 600;
-        letter-spacing: -0.02em;
+        font-weight: 700;
+        letter-spacing: -0.03em;
       }
       .mono {
         font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -263,7 +263,7 @@ function buildHeroSvg(fontsCss, assets) {
       .d6 { animation-delay: 0.60s; }
 
       .lego-swing {
-        transform-origin: 642px 16px;
+        transform-origin: 652px 16px;
         animation: spideySwing 4.8s ease-in-out infinite;
       }
       .bolt-left {
@@ -315,44 +315,44 @@ function buildHeroSvg(fontsCss, assets) {
       <rect x="572" y="16" width="128" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.28"/>
     </g>
 
-    <!-- Petir biru-merah pojok kiri atas dekat Hello (Spider-Sense pulse) -->
+    <!-- Petir biru-merah pojok kiri atas (Spider-Sense pulse) -->
     <g class="bolt-left" filter="url(#boltGlow)">
-      <image href="${assets.lightningLeft}" x="18" y="28" width="68" height="45" preserveAspectRatio="xMidYMid meet"/>
+      <image href="${assets.lightningLeft}" x="18" y="22" width="54" height="36" preserveAspectRatio="xMidYMid meet"/>
     </g>
 
-    <!-- Label kapital JetBrains Mono SemiBold -->
-    <text x="48" y="96" class="mono rise d1" font-size="14" fill="#FFD600">SPIDEY-DEV · @${escapeXml(USERNAME.toUpperCase())}</text>
+    <!-- Label kapital JetBrains Mono SemiBold (digeser naik mendekati bar atas) -->
+    <text x="48" y="74" class="mono rise d1" font-size="14" fill="#FFD600">SPIDEY-DEV · @${escapeXml(USERNAME.toUpperCase())}</text>
 
-    <!-- Judul utama Cal Sans SemiBold 600 (3 baris padat: Putih - Kuning - Putih) -->
-    <text x="46" y="178" class="hero-title rise d2" font-size="56" fill="#FFFFFF">Hey, I&apos;m</text>
-    <text x="46" y="232" class="hero-title rise d3" font-size="56" fill="#FACC15">Naufal</text>
-    <text x="46" y="286" class="hero-title rise d4" font-size="56" fill="#FFFFFF">${escapeXml(DISPLAY_NAME)}</text>
+    <!-- Judul utama Cal Sans 62px (3 baris padat: Putih - Kuning - Putih, dy=58) -->
+    <text x="46" y="168" class="hero-title rise d2" font-size="62" fill="#FFFFFF">Hey, I&apos;m</text>
+    <text x="46" y="226" class="hero-title rise d3" font-size="62" fill="#FACC15">Naufal</text>
+    <text x="46" y="284" class="hero-title rise d4" font-size="62" fill="#FFFFFF">${escapeXml(DISPLAY_NAME)}</text>
 
-    <!-- Subtitle -->
-    <text x="48" y="358" class="mono rise d5" font-size="12" fill="#E2E8F0">FULL-STACK · UI/UX · INFORMATICS ENGINEERING</text>
+    <!-- Subtitle (digeser turun lebih dekat ke tepi bawah kartu) -->
+    <text x="48" y="374" class="mono rise d5" font-size="12" fill="#E2E8F0">FULL-STACK · UI/UX · INFORMATICS ENGINEERING</text>
 
     <!-- Logo SPIDER-MAN miring di tengah-atas (pop) -->
     <g class="pop d4" filter="url(#stickerShadow)">
-      <g transform="translate(310, 28) rotate(-8)">
-        <image href="${assets.logoSpidey}" x="0" y="0" width="174" height="82" preserveAspectRatio="xMidYMid meet"/>
+      <g transform="translate(324, 26) rotate(-8)">
+        <image href="${assets.logoSpidey}" x="0" y="0" width="170" height="80" preserveAspectRatio="xMidYMid meet"/>
       </g>
     </g>
 
-    <!-- Stiker bubble friendly neighborhood (pop + float) -->
+    <!-- Stiker bubble friendly neighborhood (digeser ke kanan agar tidak menabrak Ahnafussidqi) -->
     <g class="pop d5">
       <g class="bubble-float" filter="url(#stickerShadow)">
-        <image href="${assets.friendlyBubble}" x="412" y="282" width="64" height="64" preserveAspectRatio="xMidYMid meet"/>
+        <image href="${assets.friendlyBubble}" x="456" y="294" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>
       </g>
     </g>
 
     <!-- Petir merah di sebelah kanan kepala LEGO Spider-Man (Spider-Sense pulse) -->
     <g class="bolt-right" filter="url(#boltGlow)">
-      <image href="${assets.lightningRight}" x="688" y="30" width="90" height="36" preserveAspectRatio="xMidYMid meet"/>
+      <image href="${assets.lightningRight}" x="692" y="28" width="88" height="34" preserveAspectRatio="xMidYMid meet"/>
     </g>
 
-    <!-- Karakter 3D LEGO Spider-Man berayun di sisi kanan -->
+    <!-- Karakter 3D LEGO Spider-Man berayun di sisi kanan (digeser sedikit ke kanan untuk ruang aman) -->
     <g class="lego-swing" filter="url(#stickerShadow)">
-      <image href="${assets.legoSwing}" x="504" y="16" width="276" height="328" preserveAspectRatio="xMidYMid meet"/>
+      <image href="${assets.legoSwing}" x="520" y="16" width="264" height="320" preserveAspectRatio="xMidYMid meet"/>
     </g>
 
     <!-- Frame border -->
