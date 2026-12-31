@@ -196,7 +196,7 @@ function buildHeroSvg(fontsCss, assets) {
       ${fontsCss}
       .hero-title {
         font-family: 'Cal Sans', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        font-weight: 700;
+        font-weight: 600;
         letter-spacing: -0.03em;
       }
       .mono {
@@ -263,7 +263,7 @@ function buildHeroSvg(fontsCss, assets) {
       .d6 { animation-delay: 0.60s; }
 
       .lego-swing {
-        transform-origin: 652px 16px;
+        transform-origin: 660px 16px;
         animation: spideySwing 4.8s ease-in-out infinite;
       }
       .bolt-left {
@@ -321,15 +321,15 @@ function buildHeroSvg(fontsCss, assets) {
     </g>
 
     <!-- Label kapital JetBrains Mono SemiBold (digeser naik mendekati bar atas) -->
-    <text x="48" y="74" class="mono rise d1" font-size="14" fill="#FFD600">SPIDEY-DEV · @${escapeXml(USERNAME.toUpperCase())}</text>
+    <text x="88" y="48" class="mono rise d1" font-size="14" fill="#FFD600">SPIDEY-DEV · @${escapeXml(USERNAME.toUpperCase())}</text>
 
-    <!-- Judul utama Cal Sans 62px (3 baris padat: Putih - Kuning - Putih, dy=58) -->
-    <text x="46" y="168" class="hero-title rise d2" font-size="62" fill="#FFFFFF">Hey, I&apos;m</text>
-    <text x="46" y="226" class="hero-title rise d3" font-size="62" fill="#FACC15">Naufal</text>
-    <text x="46" y="284" class="hero-title rise d4" font-size="62" fill="#FFFFFF">${escapeXml(DISPLAY_NAME)}</text>
+    <!-- Judul utama Cal Sans SemiBold 600 - 68px (3 baris padat: Putih - Kuning - Putih) -->
+    <text x="46" y="154" class="hero-title rise d2" font-size="68" fill="#FFFFFF">Hey, I&apos;m</text>
+    <text x="46" y="216" class="hero-title rise d3" font-size="68" fill="#FACC15">Naufal</text>
+    <text x="46" y="278" class="hero-title rise d4" font-size="68" fill="#FFFFFF">${escapeXml(DISPLAY_NAME)}</text>
 
     <!-- Subtitle (digeser turun lebih dekat ke tepi bawah kartu) -->
-    <text x="48" y="374" class="mono rise d5" font-size="12" fill="#E2E8F0">FULL-STACK · UI/UX · INFORMATICS ENGINEERING</text>
+    <text x="48" y="368" class="mono rise d5" font-size="12" fill="#E2E8F0">FULL-STACK · UI/UX · INFORMATICS ENGINEERING</text>
 
     <!-- Logo SPIDER-MAN miring di tengah-atas (pop) -->
     <g class="pop d4" filter="url(#stickerShadow)">
@@ -341,7 +341,7 @@ function buildHeroSvg(fontsCss, assets) {
     <!-- Stiker bubble friendly neighborhood (digeser ke kanan agar tidak menabrak Ahnafussidqi) -->
     <g class="pop d5">
       <g class="bubble-float" filter="url(#stickerShadow)">
-        <image href="${assets.friendlyBubble}" x="456" y="294" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>
+        <image href="${assets.friendlyBubble}" x="472" y="294" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>
       </g>
     </g>
 
@@ -352,7 +352,7 @@ function buildHeroSvg(fontsCss, assets) {
 
     <!-- Karakter 3D LEGO Spider-Man berayun di sisi kanan (digeser sedikit ke kanan untuk ruang aman) -->
     <g class="lego-swing" filter="url(#stickerShadow)">
-      <image href="${assets.legoSwing}" x="520" y="16" width="264" height="320" preserveAspectRatio="xMidYMid meet"/>
+      <image href="${assets.legoSwing}" x="528" y="16" width="264" height="320" preserveAspectRatio="xMidYMid meet"/>
     </g>
 
     <!-- Frame border -->
