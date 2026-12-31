@@ -11,6 +11,15 @@ const DISPLAY_NAME = process.env.DISPLAY_NAME || "Ahnafussidqi";
 const TOKEN = process.env.GH_TOKEN || process.env.GITHUB_TOKEN || "";
 const YEAR = Number(process.env.WRAPPED_YEAR || new Date().getUTCFullYear());
 
+function escapeXml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function toDataUri(filePath, mime) {
   const buf = fs.readFileSync(filePath);
   return `data:${mime};base64,${buf.toString("base64")}`;
@@ -183,7 +192,7 @@ async function fetchGitHubStats() {
 function buildHeroSvg(fontsCss, assets) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400" fill="none">
   <defs>
-    <style>
+    <style><![CDATA[
       ${fontsCss}
       .hero-title {
         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -275,7 +284,7 @@ function buildHeroSvg(fontsCss, assets) {
       .progress-active {
         animation: progressGlow 2.8s ease-in-out infinite;
       }
-    </style>
+    ]]></style>
     <clipPath id="cardClip">
       <rect width="800" height="400" rx="22"/>
     </clipPath>
@@ -312,12 +321,12 @@ function buildHeroSvg(fontsCss, assets) {
     </g>
 
     <!-- Label kapital JetBrains Mono SemiBold -->
-    <text x="48" y="96" class="mono rise d1" font-size="14" fill="#FFD600">SPIDEY-DEV · @${USERNAME.toUpperCase()}</text>
+    <text x="48" y="96" class="mono rise d1" font-size="14" fill="#FFD600">SPIDEY-DEV · @${escapeXml(USERNAME.toUpperCase())}</text>
 
     <!-- Judul utama Plus Jakarta Sans ExtraBold 800 -->
     <text x="46" y="172" class="hero-title rise d2" font-size="78" fill="#FFFFFF">Hello</text>
     <text x="46" y="246" class="hero-title rise d3" font-size="72" fill="#FFD600">My Name</text>
-    <text x="46" y="318" class="hero-title rise d4" font-size="60" fill="#FFFFFF">${DISPLAY_NAME}</text>
+    <text x="46" y="318" class="hero-title rise d4" font-size="60" fill="#FFFFFF">${escapeXml(DISPLAY_NAME)}</text>
 
     <!-- Subtitle -->
     <text x="48" y="358" class="mono rise d5" font-size="12" fill="#E2E8F0">FULL-STACK · UI/UX · INFORMATICS ENGINEERING</text>
@@ -364,7 +373,7 @@ function buildMetricsSvg(fontsCss, assets, stats) {
       const op = val > 0 ? 1 : 0.45;
       const delay = (0.35 + i * 0.045).toFixed(2);
       return `<rect class="grow" style="animation-delay:${delay}s" x="${x}" y="${y}" width="22" height="${h}" rx="5" fill="${fill}" fill-opacity="${op}"/>
-      <text x="${x + 11}" y="232" text-anchor="middle" class="mono" font-size="10" fill="#FEE2E2">${monthLabels[i]}</text>`;
+      <text x="${x + 11}" y="232" text-anchor="middle" class="mono" font-size="10" fill="#FEE2E2">${escapeXml(monthLabels[i])}</text>`;
     })
     .join("\n    ");
 
@@ -374,7 +383,7 @@ function buildMetricsSvg(fontsCss, assets, stats) {
   const langBars = stats.languages
     .map((l) => {
       const w = Math.max(24, Math.round((l.pct / 100) * totalW));
-      const rect = `<rect x="${barX}" y="492" width="${w}" height="16" rx="4" fill="${l.color}"/>`;
+      const rect = `<rect x="${barX}" y="492" width="${w}" height="16" rx="4" fill="${escapeXml(l.color)}"/>`;
       barX += w;
       return rect;
     })
@@ -383,8 +392,8 @@ function buildMetricsSvg(fontsCss, assets, stats) {
   const langLegend = stats.languages
     .map((l, i) => {
       const lx = 28 + i * 240;
-      return `<rect x="${lx}" y="520" width="12" height="12" rx="3" fill="${l.color}"/>
-      <text x="${lx + 20}" y="531" class="mono" font-size="12" fill="#E2E8F0">${l.name.toUpperCase()} ${l.pct}%</text>`;
+      return `<rect x="${lx}" y="520" width="12" height="12" rx="3" fill="${escapeXml(l.color)}"/>
+      <text x="${lx + 20}" y="531" class="mono" font-size="12" fill="#E2E8F0">${escapeXml(l.name.toUpperCase())} ${escapeXml(l.pct)}%</text>`;
     })
     .join("\n    ");
 
@@ -419,24 +428,18 @@ function buildMetricsSvg(fontsCss, assets, stats) {
     const mid1 = Math.round(finalVal * 0.35);
     const mid2 = Math.round(finalVal * 0.72);
     return `
-    <g class="counter-wrap" aria-label="${finalVal}">
+    <g class="counter-wrap" aria-label="${escapeXml(finalVal)}">
       <text x="${x}" y="${y}" class="metric-num count-step-0" style="animation-delay:${delayBase}s" font-size="${fontSize}" fill="${fill}">0</text>
-      <text x="${x}" y="${y}" class="metric-num count-step-1" style="animation-delay:${(delayBase + 0.18).toFixed(2)}s" font-size="${fontSize}" fill="${fill}">${mid1}</text>
-      <text x="${x}" y="${y}" class="metric-num count-step-2" style="animation-delay:${(delayBase + 0.36).toFixed(2)}s" font-size="${fontSize}" fill="${fill}">${mid2}</text>
-      <text x="${x}" y="${y}" class="metric-num count-final" style="animation-delay:${(delayBase + 0.54).toFixed(2)}s" font-size="${fontSize}" fill="${fill}">${finalVal}</text>
+      <text x="${x}" y="${y}" class="metric-num count-step-1" style="animation-delay:${(delayBase + 0.18).toFixed(2)}s" font-size="${fontSize}" fill="${fill}">${escapeXml(mid1)}</text>
+      <text x="${x}" y="${y}" class="metric-num count-step-2" style="animation-delay:${(delayBase + 0.36).toFixed(2)}s" font-size="${fontSize}" fill="${fill}">${escapeXml(mid2)}</text>
+      <text x="${x}" y="${y}" class="metric-num count-final" style="animation-delay:${(delayBase + 0.54).toFixed(2)}s" font-size="${fontSize}" fill="${fill}">${escapeXml(finalVal)}</text>
     </g>`;
   }
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="760" viewBox="0 0 800 760" fill="none">
   <defs>
-    <style>
+    <style><![CDATA[
       ${fontsCss}
-      @property --num {
-        syntax: '<integer>';
-        initial-value: 0;
-        inherits: false;
-      }
-
       .hero-title {
         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         font-weight: 800;
@@ -570,7 +573,7 @@ function buildMetricsSvg(fontsCss, assets, stats) {
       .bar-shimmer {
         animation: barSweep 4.5s ease-in-out infinite;
       }
-    </style>
+    ]]></style>
     <clipPath id="wrapClip">
       <rect width="800" height="760" rx="22"/>
     </clipPath>
@@ -628,7 +631,7 @@ function buildMetricsSvg(fontsCss, assets, stats) {
       <text x="518" y="70" class="mono" font-size="13" fill="#DBEAFE">LONGEST STREAK</text>
       ${counterMarkup(stats.longestStreak, 516, 156, 90, "#FFFFFF", 0.28)}
       <text x="518" y="194" class="sub" font-size="22" fill="#FFD600">days in a row</text>
-      <text x="518" y="232" class="mono" font-size="11" fill="#DBEAFE">CURRENT STREAK: ${stats.currentStreak} DAYS</text>
+      <text x="518" y="232" class="mono" font-size="11" fill="#DBEAFE">CURRENT STREAK: ${escapeXml(stats.currentStreak)} DAYS</text>
     </g>
 
     <!-- KOTAK KUNING: PUBLIC REPOS -->
@@ -649,16 +652,16 @@ function buildMetricsSvg(fontsCss, assets, stats) {
     <g class="rise d4">
       <rect x="280" y="274" width="234" height="166" rx="20" fill="#F97316"/>
       <text x="304" y="306" class="mono" font-size="12" fill="#FFF7ED">BEST MONTH</text>
-      <text x="302" y="382" class="metric-num" font-size="66" fill="#111827">${stats.bestMonth}</text>
-      <text x="304" y="420" class="mono" font-size="11" fill="#FFF7ED">${stats.bestMonthCount} CONTRIBUTIONS</text>
+      <text x="302" y="382" class="metric-num" font-size="66" fill="#111827">${escapeXml(stats.bestMonth)}</text>
+      <text x="304" y="420" class="mono" font-size="11" fill="#FFF7ED">${escapeXml(stats.bestMonthCount)} CONTRIBUTIONS</text>
     </g>
 
     <!-- KOTAK BIRU TUA: TOTAL STARS -->
     <g class="rise d5">
       <rect x="532" y="274" width="240" height="166" rx="20" fill="#312E81"/>
       <text x="556" y="306" class="mono" font-size="12" fill="#E0E7FF">TOTAL STARS</text>
-      <text x="554" y="386" class="metric-num" font-size="76" fill="#FFFFFF">${stats.totalStars}</text>
-      <text x="556" y="420" class="mono" font-size="11" fill="#C7D2FE">BEST DAY: ${stats.bestDay}</text>
+      <text x="554" y="386" class="metric-num" font-size="76" fill="#FFFFFF">${escapeXml(stats.totalStars)}</text>
+      <text x="556" y="420" class="mono" font-size="11" fill="#C7D2FE">BEST DAY: ${escapeXml(stats.bestDay)}</text>
       <!-- Stiker bubble friendly di kotak Total Stars (pop + float) -->
       <g class="pop d6">
         <g class="sticker-bubble" filter="url(#sh)">
@@ -669,7 +672,7 @@ function buildMetricsSvg(fontsCss, assets, stats) {
 
     <!-- TOP LANGUAGES (sweep) -->
     <text x="28" y="478" class="mono rise d5" font-size="12" fill="#CBD5E1">TOP LANGUAGES</text>
-    <text x="772" y="478" text-anchor="end" class="metric-num rise d5" font-size="25" fill="#FFFFFF">${topLangName}</text>
+    <text x="772" y="478" text-anchor="end" class="metric-num rise d5" font-size="25" fill="#FFFFFF">${escapeXml(topLangName)}</text>
     <g class="sweep d6" clip-path="url(#langBarClip)">
       ${langBars}
       <rect class="bar-shimmer" x="28" y="492" width="140" height="16" fill="url(#shimmerGrad)"/>
@@ -691,7 +694,7 @@ function buildMetricsSvg(fontsCss, assets, stats) {
     <!-- FOOTER: MARVEL, STARBOY, CHIBI SPIDER-MAN -->
     <rect x="0" y="684" width="800" height="76" fill="#050914" fill-opacity="0.78"/>
     <image href="${assets.marvelStarboy}" x="28" y="696" width="390" height="54" preserveAspectRatio="xMidYMid meet"/>
-    <text x="444" y="728" class="mono" font-size="11" fill="#94A3B8">GITHUB.COM/${USERNAME.toUpperCase()} · ${stats.activeDays} ACTIVE DAYS</text>
+    <text x="444" y="728" class="mono" font-size="11" fill="#94A3B8">GITHUB.COM/${escapeXml(USERNAME.toUpperCase())} · ${escapeXml(stats.activeDays)} ACTIVE DAYS</text>
     <image href="${assets.chibiSpidey}" x="712" y="654" width="66" height="102" preserveAspectRatio="xMidYMid meet" filter="url(#sh)"/>
 
     <rect x="1" y="1" width="798" height="758" rx="21" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
