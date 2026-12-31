@@ -28,21 +28,35 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Download local fonts (.woff2) if missing
+      - name: Download & verify 4 local fonts (.woff2)
         run: |
           mkdir -p profile/fonts
-          if [ ! -f profile/fonts/PlusJakartaSans-Bold.woff2 ]; then
-            curl -fsSL -o profile/fonts/PlusJakartaSans-Bold.woff2 \
-              "https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-700-normal.woff2"
-          fi
-          if [ ! -f profile/fonts/PlusJakartaSans-ExtraBold.woff2 ]; then
-            curl -fsSL -o profile/fonts/PlusJakartaSans-ExtraBold.woff2 \
-              "https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-800-normal.woff2"
-          fi
-          if [ ! -f profile/fonts/JetBrainsMono-Bold.woff2 ]; then
-            curl -fsSL -o profile/fonts/JetBrainsMono-Bold.woff2 \
-              "https://cdn.jsdelivr.net/fontsource/fonts/jetbrains-mono@latest/latin-700-normal.woff2"
-          fi
+
+          download_font() {
+            local out="$1"
+            local url="$2"
+            local magic=""
+            if [ -f "$out" ]; then
+              magic=$(head -c 4 "$out" 2>/dev/null || true)
+            fi
+            if [ "$magic" != "wOF2" ]; then
+              echo "Downloading $out ..."
+              curl -fsSL -o "$out" "$url"
+              magic=$(head -c 4 "$out" 2>/dev/null || true)
+              if [ "$magic" != "wOF2" ]; then
+                echo "::error::Downloaded file $out is not a valid WOFF2 font (got: $magic)"
+                exit 1
+              fi
+            else
+              echo "Valid font exists: $out"
+            fi
+          }
+
+          download_font "profile/fonts/PlusJakartaSans-ExtraBold.woff2"             "https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-800-normal.woff2"
+          download_font "profile/fonts/Archivo-Black.woff2"             "https://cdn.jsdelivr.net/fontsource/fonts/archivo@latest/latin-900-normal.woff2"
+          download_font "profile/fonts/JetBrainsMono-SemiBold.woff2"             "https://cdn.jsdelivr.net/fontsource/fonts/jetbrains-mono@latest/latin-600-normal.woff2"
+          download_font "profile/fonts/Inter-Medium.woff2"             "https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-500-normal.woff2"
+
           ls -lh profile/fonts/
 
       - name: Generate hero.svg and metrics.svg
@@ -61,6 +75,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore: update Spidey profile with Plus Jakarta Sans & animations"
+            git commit -m "chore: embed 4 fonts (Plus Jakarta Sans, Archivo, JetBrains Mono, Inter) & staggered animations"
             git push
           fi

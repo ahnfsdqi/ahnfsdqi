@@ -30,15 +30,22 @@ function loadLocalFontFace(family, filename, weight = 700) {
     console.warn(`[warn] Font lokal belum ada: ${p}. Jalankan workflow atau letakkan .woff2 manual.`);
     return "";
   }
-  const b64 = fs.readFileSync(p).toString("base64");
+  const buf = fs.readFileSync(p);
+  const magic = buf.subarray(0, 4).toString("ascii");
+  if (magic !== "wOF2") {
+    console.warn(`[warn] File font bukan WOFF2 valid (${magic}): ${p}`);
+    return "";
+  }
+  const b64 = buf.toString("base64");
+  console.log(`[ok] Embedded font ${family} (${weight}) from ${filename} (${buf.length} bytes)`);
   return `
-  @font-face {
-    font-family: '${family}';
-    font-style: normal;
-    font-weight: ${weight};
-    font-display: block;
-    src: url(data:font/woff2;base64,${b64}) format('woff2');
-  }`;
+      @font-face {
+        font-family: '${family}';
+        font-style: normal;
+        font-weight: ${weight};
+        font-display: block;
+        src: url("data:font/woff2;base64,${b64}") format("woff2");
+      }`;
 }
 
 async function fetchGitHubStats() {
@@ -178,9 +185,36 @@ function buildHeroSvg(fontsCss, assets) {
   <defs>
     <style>
       ${fontsCss}
-      .title { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; font-weight: 800; letter-spacing: -1.5px; }
-      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-weight: 700; letter-spacing: 0.14em; }
+      .hero-title {
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+      .mono {
+        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+      }
+      .sub {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        font-weight: 500;
+      }
 
+      /* Staggered entrance animations */
+      @keyframes riseIn {
+        0% { opacity: 0; transform: translateY(18px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes popIn {
+        0% { opacity: 0; transform: scale(0.8); }
+        100% { opacity: 1; transform: scale(1); }
+      }
+      @keyframes sweepIn {
+        0% { transform: scaleX(0); opacity: 0.25; }
+        100% { transform: scaleX(1); opacity: 1; }
+      }
+
+      /* Ambient continuous animations */
       @keyframes spideySwing {
         0%, 100% { transform: rotate(-2deg) translateY(0px); }
         50% { transform: rotate(2deg) translateY(-6px); }
@@ -197,6 +231,27 @@ function buildHeroSvg(fontsCss, assets) {
         0%, 100% { opacity: 0.88; }
         50% { opacity: 1; }
       }
+
+      .rise {
+        animation: riseIn 0.7s cubic-bezier(.2,.8,.2,1) both;
+      }
+      .pop {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: popIn 0.6s cubic-bezier(.3,1.4,.5,1) both;
+      }
+      .sweep {
+        transform-box: fill-box;
+        transform-origin: left center;
+        animation: sweepIn 1s cubic-bezier(.2,.8,.2,1) both;
+      }
+
+      .d1 { animation-delay: 0.08s; }
+      .d2 { animation-delay: 0.18s; }
+      .d3 { animation-delay: 0.28s; }
+      .d4 { animation-delay: 0.38s; }
+      .d5 { animation-delay: 0.48s; }
+      .d6 { animation-delay: 0.60s; }
 
       .lego-swing {
         transform-origin: 642px 16px;
@@ -242,8 +297,8 @@ function buildHeroSvg(fontsCss, assets) {
     <image href="${assets.denim}" x="0" y="0" width="800" height="400" preserveAspectRatio="xMidYMid slice"/>
     <rect width="800" height="400" fill="url(#denimShade)"/>
 
-    <!-- Comic top progress bars -->
-    <g opacity="0.9">
+    <!-- Comic top progress bars (sweep) -->
+    <g class="sweep d1" opacity="0.9">
       <rect class="progress-active" x="28" y="16" width="128" height="4" rx="2" fill="#FFD600"/>
       <rect x="164" y="16" width="128" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.28"/>
       <rect x="300" y="16" width="128" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.28"/>
@@ -256,25 +311,29 @@ function buildHeroSvg(fontsCss, assets) {
       <image href="${assets.lightningLeft}" x="18" y="28" width="68" height="45" preserveAspectRatio="xMidYMid meet"/>
     </g>
 
-    <!-- Label kapital JetBrains Mono Bold -->
-    <text x="48" y="96" class="mono" font-size="14" fill="#FFD600">SPIDEY-DEV · @${USERNAME.toUpperCase()}</text>
+    <!-- Label kapital JetBrains Mono SemiBold -->
+    <text x="48" y="96" class="mono rise d1" font-size="14" fill="#FFD600">SPIDEY-DEV · @${USERNAME.toUpperCase()}</text>
 
     <!-- Judul utama Plus Jakarta Sans ExtraBold 800 -->
-    <text x="46" y="172" class="title" font-size="78" fill="#FFFFFF">Hello</text>
-    <text x="46" y="246" class="title" font-size="72" fill="#FFD600">My Name</text>
-    <text x="46" y="318" class="title" font-size="60" fill="#FFFFFF">${DISPLAY_NAME}</text>
+    <text x="46" y="172" class="hero-title rise d2" font-size="78" fill="#FFFFFF">Hello</text>
+    <text x="46" y="246" class="hero-title rise d3" font-size="72" fill="#FFD600">My Name</text>
+    <text x="46" y="318" class="hero-title rise d4" font-size="60" fill="#FFFFFF">${DISPLAY_NAME}</text>
 
     <!-- Subtitle -->
-    <text x="48" y="358" class="mono" font-size="12" fill="#E2E8F0">FULL-STACK · UI/UX · INFORMATICS ENGINEERING</text>
+    <text x="48" y="358" class="mono rise d5" font-size="12" fill="#E2E8F0">FULL-STACK · UI/UX · INFORMATICS ENGINEERING</text>
 
-    <!-- Logo SPIDER-MAN miring di tengah-atas -->
-    <g transform="translate(310, 28) rotate(-8)" filter="url(#stickerShadow)">
-      <image href="${assets.logoSpidey}" x="0" y="0" width="174" height="82" preserveAspectRatio="xMidYMid meet"/>
+    <!-- Logo SPIDER-MAN miring di tengah-atas (pop) -->
+    <g class="pop d4" filter="url(#stickerShadow)">
+      <g transform="translate(310, 28) rotate(-8)">
+        <image href="${assets.logoSpidey}" x="0" y="0" width="174" height="82" preserveAspectRatio="xMidYMid meet"/>
+      </g>
     </g>
 
-    <!-- Stiker bubble friendly neighborhood -->
-    <g class="bubble-float" filter="url(#stickerShadow)">
-      <image href="${assets.friendlyBubble}" x="412" y="282" width="64" height="64" preserveAspectRatio="xMidYMid meet"/>
+    <!-- Stiker bubble friendly neighborhood (pop + float) -->
+    <g class="pop d5">
+      <g class="bubble-float" filter="url(#stickerShadow)">
+        <image href="${assets.friendlyBubble}" x="412" y="282" width="64" height="64" preserveAspectRatio="xMidYMid meet"/>
+      </g>
     </g>
 
     <!-- Petir merah di sebelah kanan kepala LEGO Spider-Man (Spider-Sense pulse) -->
@@ -282,7 +341,7 @@ function buildHeroSvg(fontsCss, assets) {
       <image href="${assets.lightningRight}" x="688" y="30" width="90" height="36" preserveAspectRatio="xMidYMid meet"/>
     </g>
 
-    <!-- Karakter 3D LEGO Spider-Man berayun di sisi kanan (digeser ke kanan agar tidak menimpa huruf 'i') -->
+    <!-- Karakter 3D LEGO Spider-Man berayun di sisi kanan -->
     <g class="lego-swing" filter="url(#stickerShadow)">
       <image href="${assets.legoSwing}" x="504" y="16" width="276" height="328" preserveAspectRatio="xMidYMid meet"/>
     </g>
@@ -303,7 +362,8 @@ function buildMetricsSvg(fontsCss, assets, stats) {
       const y = 216 - h;
       const fill = val === maxM && val > 0 ? "#111827" : "#7F1D1D";
       const op = val > 0 ? 1 : 0.45;
-      return `<rect x="${x}" y="${y}" width="22" height="${h}" rx="5" fill="${fill}" fill-opacity="${op}"/>
+      const delay = (0.35 + i * 0.045).toFixed(2);
+      return `<rect class="grow" style="animation-delay:${delay}s" x="${x}" y="${y}" width="22" height="${h}" rx="5" fill="${fill}" fill-opacity="${op}"/>
       <text x="${x + 11}" y="232" text-anchor="middle" class="mono" font-size="10" fill="#FEE2E2">${monthLabels[i]}</text>`;
     })
     .join("\n    ");
@@ -354,14 +414,115 @@ function buildMetricsSvg(fontsCss, assets, stats) {
 
   const topLangName = stats.languages[0]?.name || "JavaScript";
 
+  // Helper to build safe SVG counter tick layers (0 -> mid -> final) with static final fallback
+  function counterMarkup(finalVal, x, y, fontSize, fill, delayBase = 0.25) {
+    const mid1 = Math.round(finalVal * 0.35);
+    const mid2 = Math.round(finalVal * 0.72);
+    return `
+    <g class="counter-wrap" aria-label="${finalVal}">
+      <text x="${x}" y="${y}" class="metric-num count-step-0" style="animation-delay:${delayBase}s" font-size="${fontSize}" fill="${fill}">0</text>
+      <text x="${x}" y="${y}" class="metric-num count-step-1" style="animation-delay:${(delayBase + 0.18).toFixed(2)}s" font-size="${fontSize}" fill="${fill}">${mid1}</text>
+      <text x="${x}" y="${y}" class="metric-num count-step-2" style="animation-delay:${(delayBase + 0.36).toFixed(2)}s" font-size="${fontSize}" fill="${fill}">${mid2}</text>
+      <text x="${x}" y="${y}" class="metric-num count-final" style="animation-delay:${(delayBase + 0.54).toFixed(2)}s" font-size="${fontSize}" fill="${fill}">${finalVal}</text>
+    </g>`;
+  }
+
   return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="760" viewBox="0 0 800 760" fill="none">
   <defs>
     <style>
       ${fontsCss}
-      .title { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; font-weight: 800; letter-spacing: -1.5px; }
-      .title-bold { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; font-weight: 700; letter-spacing: -0.4px; }
-      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-weight: 700; letter-spacing: 0.12em; }
+      @property --num {
+        syntax: '<integer>';
+        initial-value: 0;
+        inherits: false;
+      }
 
+      .hero-title {
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+      .metric-num {
+        font-family: 'Archivo', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+      }
+      .mono {
+        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+      }
+      .sub {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        font-weight: 500;
+      }
+
+      /* Staggered entrance animations */
+      @keyframes riseIn {
+        0% { opacity: 0; transform: translateY(18px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes popIn {
+        0% { opacity: 0; transform: scale(0.8); }
+        100% { opacity: 1; transform: scale(1); }
+      }
+      @keyframes growBar {
+        0% { transform: scaleY(0); }
+        100% { transform: scaleY(1); }
+      }
+      @keyframes sweepIn {
+        0% { transform: scaleX(0); opacity: 0.3; }
+        100% { transform: scaleX(1); opacity: 1; }
+      }
+
+      /* Safe SVG counter step keyframes */
+      @keyframes tickFlash {
+        0% { opacity: 0; transform: translateY(6px); }
+        15% { opacity: 1; transform: translateY(0); }
+        85% { opacity: 1; transform: translateY(0); }
+        100% { opacity: 0; transform: translateY(-6px); }
+      }
+      @keyframes tickFinal {
+        0% { opacity: 0; transform: translateY(6px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+
+      .rise {
+        animation: riseIn 0.7s cubic-bezier(.2,.8,.2,1) both;
+      }
+      .pop {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: popIn 0.6s cubic-bezier(.3,1.4,.5,1) both;
+      }
+      .grow {
+        transform-box: fill-box;
+        transform-origin: center bottom;
+        animation: growBar 0.8s cubic-bezier(.2,.8,.2,1) both;
+      }
+      .sweep {
+        transform-box: fill-box;
+        transform-origin: left center;
+        animation: sweepIn 1s cubic-bezier(.2,.8,.2,1) both;
+      }
+
+      .count-step-0, .count-step-1, .count-step-2 {
+        opacity: 0;
+        animation: tickFlash 0.19s linear both;
+      }
+      .count-final {
+        animation: tickFinal 0.32s cubic-bezier(.2,.8,.2,1) both;
+      }
+
+      .d1 { animation-delay: 0.08s; }
+      .d2 { animation-delay: 0.16s; }
+      .d3 { animation-delay: 0.24s; }
+      .d4 { animation-delay: 0.32s; }
+      .d5 { animation-delay: 0.40s; }
+      .d6 { animation-delay: 0.50s; }
+      .d7 { animation-delay: 0.60s; }
+
+      /* Ambient continuous animations */
       @keyframes bobSlow {
         0%, 100% { transform: translateY(0px); }
         50% { transform: translateY(-6px); }
@@ -434,8 +595,8 @@ function buildMetricsSvg(fontsCss, assets, stats) {
     <image href="${assets.denim}" x="0" y="0" width="800" height="760" preserveAspectRatio="xMidYMid slice"/>
     <rect width="800" height="760" fill="url(#bgShade)"/>
 
-    <!-- Progress bars -->
-    <g opacity="0.9">
+    <!-- Progress bars (sweep) -->
+    <g class="sweep d1" opacity="0.9">
       <rect x="28" y="16" width="128" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.28"/>
       <rect x="164" y="16" width="128" height="4" rx="2" fill="#FFD600"/>
       <rect x="300" y="16" width="128" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.28"/>
@@ -444,65 +605,85 @@ function buildMetricsSvg(fontsCss, assets, stats) {
     </g>
 
     <!-- KOTAK MERAH: CONTRIBUTIONS -->
-    <rect x="28" y="38" width="446" height="218" rx="20" fill="#DC2626"/>
-    <text x="52" y="70" class="mono" font-size="13" fill="#FEE2E2">CONTRIBUTIONS</text>
-    <text x="50" y="148" class="title" font-size="88" fill="#111827">${stats.contributions}</text>
-    ${barsSvg}
-    <!-- Stiker mata kuning pojok kiri bawah kotak merah -->
-    <g class="sticker-eyes" filter="url(#sh)">
-      <image href="${assets.stickerEyes}" x="8" y="192" width="76" height="75" preserveAspectRatio="xMidYMid meet"/>
-    </g>
-    <!-- LEGO Spider-Man terbalik menggantung rapi di kanan atas kotak merah -->
-    <g class="lego-upside" filter="url(#sh)">
-      <image href="${assets.legoUpside}" x="348" y="14" width="124" height="164" preserveAspectRatio="xMidYMid meet"/>
+    <g class="rise d1">
+      <rect x="28" y="38" width="446" height="218" rx="20" fill="#DC2626"/>
+      <text x="52" y="70" class="mono" font-size="13" fill="#FEE2E2">CONTRIBUTIONS</text>
+      ${counterMarkup(stats.contributions, 50, 148, 86, "#111827", 0.20)}
+      ${barsSvg}
+      <!-- Stiker mata kuning pojok kiri bawah kotak merah (pop + float) -->
+      <g class="pop d4">
+        <g class="sticker-eyes" filter="url(#sh)">
+          <image href="${assets.stickerEyes}" x="8" y="192" width="76" height="75" preserveAspectRatio="xMidYMid meet"/>
+        </g>
+      </g>
+      <!-- LEGO Spider-Man terbalik menggantung rapi di kanan atas kotak merah -->
+      <g class="lego-upside" filter="url(#sh)">
+        <image href="${assets.legoUpside}" x="348" y="14" width="124" height="164" preserveAspectRatio="xMidYMid meet"/>
+      </g>
     </g>
 
     <!-- KOTAK BIRU: LONGEST STREAK -->
-    <rect x="492" y="38" width="280" height="218" rx="20" fill="#1D4ED8"/>
-    <text x="518" y="70" class="mono" font-size="13" fill="#DBEAFE">LONGEST STREAK</text>
-    <text x="516" y="156" class="title" font-size="92" fill="#FFFFFF">${stats.longestStreak}</text>
-    <text x="518" y="194" class="title-bold" font-size="24" fill="#FFD600">days in a row</text>
-    <text x="518" y="232" class="mono" font-size="11" fill="#DBEAFE">CURRENT STREAK: ${stats.currentStreak} DAYS</text>
+    <g class="rise d2">
+      <rect x="492" y="38" width="280" height="218" rx="20" fill="#1D4ED8"/>
+      <text x="518" y="70" class="mono" font-size="13" fill="#DBEAFE">LONGEST STREAK</text>
+      ${counterMarkup(stats.longestStreak, 516, 156, 90, "#FFFFFF", 0.28)}
+      <text x="518" y="194" class="sub" font-size="22" fill="#FFD600">days in a row</text>
+      <text x="518" y="232" class="mono" font-size="11" fill="#DBEAFE">CURRENT STREAK: ${stats.currentStreak} DAYS</text>
+    </g>
 
     <!-- KOTAK KUNING: PUBLIC REPOS -->
-    <rect x="28" y="274" width="234" height="166" rx="20" fill="#FFD600"/>
-    <text x="52" y="306" class="mono" font-size="12" fill="#713F12">PUBLIC REPOS</text>
-    <text x="50" y="386" class="title" font-size="78" fill="#111827">${stats.publicRepos}</text>
-    <text x="52" y="420" class="mono" font-size="11" fill="#713F12">ACTIVE REPOSITORIES</text>
-    <!-- Stiker kepala Spidey digeser ke kanan/atas agar tidak memotong huruf 'S' pada ACTIVE REPOSITORIES -->
-    <g class="sticker-head" filter="url(#sh)">
-      <image href="${assets.stickerHead}" x="202" y="302" width="56" height="86" preserveAspectRatio="xMidYMid meet"/>
+    <g class="rise d3">
+      <rect x="28" y="274" width="234" height="166" rx="20" fill="#FFD600"/>
+      <text x="52" y="306" class="mono" font-size="12" fill="#713F12">PUBLIC REPOS</text>
+      ${counterMarkup(stats.publicRepos, 50, 386, 76, "#111827", 0.36)}
+      <text x="52" y="420" class="mono" font-size="11" fill="#713F12">ACTIVE REPOSITORIES</text>
+      <!-- Stiker kepala Spidey (pop + float) -->
+      <g class="pop d5">
+        <g class="sticker-head" filter="url(#sh)">
+          <image href="${assets.stickerHead}" x="202" y="302" width="56" height="86" preserveAspectRatio="xMidYMid meet"/>
+        </g>
+      </g>
     </g>
 
     <!-- KOTAK ORANGE: BEST MONTH -->
-    <rect x="280" y="274" width="234" height="166" rx="20" fill="#F97316"/>
-    <text x="304" y="306" class="mono" font-size="12" fill="#FFF7ED">BEST MONTH</text>
-    <text x="302" y="382" class="title" font-size="68" fill="#111827">${stats.bestMonth}</text>
-    <text x="304" y="420" class="mono" font-size="11" fill="#FFF7ED">${stats.bestMonthCount} CONTRIBUTIONS</text>
-
-    <!-- KOTAK BIRU TUA: TOTAL STARS -->
-    <rect x="532" y="274" width="240" height="166" rx="20" fill="#312E81"/>
-    <text x="556" y="306" class="mono" font-size="12" fill="#E0E7FF">TOTAL STARS</text>
-    <text x="554" y="386" class="title" font-size="78" fill="#FFFFFF">${stats.totalStars}</text>
-    <text x="556" y="420" class="mono" font-size="11" fill="#C7D2FE">BEST DAY: ${stats.bestDay}</text>
-    <!-- Stiker bubble friendly di kotak Total Stars -->
-    <g class="sticker-bubble" filter="url(#sh)">
-      <image href="${assets.friendlyBubble}" x="688" y="328" width="70" height="70" preserveAspectRatio="xMidYMid meet"/>
+    <g class="rise d4">
+      <rect x="280" y="274" width="234" height="166" rx="20" fill="#F97316"/>
+      <text x="304" y="306" class="mono" font-size="12" fill="#FFF7ED">BEST MONTH</text>
+      <text x="302" y="382" class="metric-num" font-size="66" fill="#111827">${stats.bestMonth}</text>
+      <text x="304" y="420" class="mono" font-size="11" fill="#FFF7ED">${stats.bestMonthCount} CONTRIBUTIONS</text>
     </g>
 
-    <!-- TOP LANGUAGES -->
-    <text x="28" y="478" class="mono" font-size="12" fill="#CBD5E1">TOP LANGUAGES</text>
-    <text x="772" y="478" text-anchor="end" class="title" font-size="26" fill="#FFFFFF">${topLangName}</text>
-    <g clip-path="url(#langBarClip)">
+    <!-- KOTAK BIRU TUA: TOTAL STARS -->
+    <g class="rise d5">
+      <rect x="532" y="274" width="240" height="166" rx="20" fill="#312E81"/>
+      <text x="556" y="306" class="mono" font-size="12" fill="#E0E7FF">TOTAL STARS</text>
+      <text x="554" y="386" class="metric-num" font-size="76" fill="#FFFFFF">${stats.totalStars}</text>
+      <text x="556" y="420" class="mono" font-size="11" fill="#C7D2FE">BEST DAY: ${stats.bestDay}</text>
+      <!-- Stiker bubble friendly di kotak Total Stars (pop + float) -->
+      <g class="pop d6">
+        <g class="sticker-bubble" filter="url(#sh)">
+          <image href="${assets.friendlyBubble}" x="688" y="328" width="70" height="70" preserveAspectRatio="xMidYMid meet"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- TOP LANGUAGES (sweep) -->
+    <text x="28" y="478" class="mono rise d5" font-size="12" fill="#CBD5E1">TOP LANGUAGES</text>
+    <text x="772" y="478" text-anchor="end" class="metric-num rise d5" font-size="25" fill="#FFFFFF">${topLangName}</text>
+    <g class="sweep d6" clip-path="url(#langBarClip)">
       ${langBars}
       <rect class="bar-shimmer" x="28" y="492" width="140" height="16" fill="url(#shimmerGrad)"/>
     </g>
-    ${langLegend}
+    <g class="rise d6">
+      ${langLegend}
+    </g>
 
     <!-- CODING PERSONALITY -->
-    <rect x="28" y="550" width="744" height="44" rx="22" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="2"/>
-    <text x="52" y="577" class="mono" font-size="12" fill="#CBD5E1">CODING PERSONALITY</text>
-    <text x="748" y="579" text-anchor="end" class="title" font-size="22" fill="#FFD600">The Spidey Builder</text>
+    <g class="rise d7">
+      <rect x="28" y="550" width="744" height="44" rx="22" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="2"/>
+      <text x="52" y="577" class="mono" font-size="12" fill="#CBD5E1">CODING PERSONALITY</text>
+      <text x="748" y="579" text-anchor="end" class="metric-num" font-size="22" fill="#FFD600">The Spidey Builder</text>
+    </g>
 
     <!-- Mini heatmap 26 minggu -->
     ${dots}
@@ -520,9 +701,10 @@ function buildMetricsSvg(fontsCss, assets, stats) {
 
 async function main() {
   const fontsCss = [
-    loadLocalFontFace("Plus Jakarta Sans", "PlusJakartaSans-Bold.woff2", 700),
     loadLocalFontFace("Plus Jakarta Sans", "PlusJakartaSans-ExtraBold.woff2", 800),
-    loadLocalFontFace("JetBrains Mono", "JetBrainsMono-Bold.woff2", 700),
+    loadLocalFontFace("Archivo", "Archivo-Black.woff2", 900),
+    loadLocalFontFace("JetBrains Mono", "JetBrainsMono-SemiBold.woff2", 600),
+    loadLocalFontFace("Inter", "Inter-Medium.woff2", 500),
   ].join("\n");
 
   const assets = {
