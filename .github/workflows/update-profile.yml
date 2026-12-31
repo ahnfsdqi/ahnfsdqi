@@ -31,13 +31,17 @@ jobs:
       - name: Download local fonts (.woff2) if missing
         run: |
           mkdir -p profile/fonts
-          if [ ! -f profile/fonts/SpaceGrotesk-Bold.woff2 ]; then
-            curl -fsSL -o profile/fonts/SpaceGrotesk-Bold.woff2 \
-              "https://cdn.jsdelivr.net/fontsource/fonts/space-grotesk@latest/latin-700-normal.woff2"
+          if [ ! -f profile/fonts/PlusJakartaSans-Bold.woff2 ]; then
+            curl -fsSL -o profile/fonts/PlusJakartaSans-Bold.woff2 \
+              "https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-700-normal.woff2"
           fi
-          if [ ! -f profile/fonts/SpaceMono-Bold.woff2 ]; then
-            curl -fsSL -o profile/fonts/SpaceMono-Bold.woff2 \
-              "https://cdn.jsdelivr.net/fontsource/fonts/space-mono@latest/latin-700-normal.woff2"
+          if [ ! -f profile/fonts/PlusJakartaSans-ExtraBold.woff2 ]; then
+            curl -fsSL -o profile/fonts/PlusJakartaSans-ExtraBold.woff2 \
+              "https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-800-normal.woff2"
+          fi
+          if [ ! -f profile/fonts/JetBrainsMono-Bold.woff2 ]; then
+            curl -fsSL -o profile/fonts/JetBrainsMono-Bold.woff2 \
+              "https://cdn.jsdelivr.net/fontsource/fonts/jetbrains-mono@latest/latin-700-normal.woff2"
           fi
           ls -lh profile/fonts/
 
@@ -57,6 +61,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore: update Spidey profile hero.svg and metrics.svg"
+            git commit -m "chore: update Spidey profile with Plus Jakarta Sans & animations"
             git push
           fi
