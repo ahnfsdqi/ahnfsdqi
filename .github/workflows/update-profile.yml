@@ -28,34 +28,45 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Download & verify 4 local fonts (.woff2)
+      - name: Download & verify local fonts (.woff2)
         run: |
           mkdir -p profile/fonts
 
           download_font() {
             local out="$1"
-            local url="$2"
+            shift
             local magic=""
             if [ -f "$out" ]; then
               magic=$(head -c 4 "$out" 2>/dev/null || true)
             fi
-            if [ "$magic" != "wOF2" ]; then
-              echo "Downloading $out ..."
-              curl -fsSL -o "$out" "$url"
-              magic=$(head -c 4 "$out" 2>/dev/null || true)
-              if [ "$magic" != "wOF2" ]; then
-                echo "::error::Downloaded file $out is not a valid WOFF2 font (got: $magic)"
-                exit 1
-              fi
-            else
+            if [ "$magic" = "wOF2" ]; then
               echo "Valid font exists: $out"
+              return 0
             fi
+            for url in "$@"; do
+              echo "Downloading $out from $url ..."
+              if curl -fsSL -o "$out" "$url"; then
+                magic=$(head -c 4 "$out" 2>/dev/null || true)
+                if [ "$magic" = "wOF2" ]; then
+                  echo "Verified WOFF2: $out"
+                  return 0
+                fi
+              fi
+            done
+            echo "::error::Failed to download valid WOFF2 font for $out"
+            exit 1
           }
 
-          download_font "profile/fonts/PlusJakartaSans-ExtraBold.woff2"             "https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-800-normal.woff2"
-          download_font "profile/fonts/Archivo-Black.woff2"             "https://cdn.jsdelivr.net/fontsource/fonts/archivo@latest/latin-900-normal.woff2"
-          download_font "profile/fonts/JetBrainsMono-SemiBold.woff2"             "https://cdn.jsdelivr.net/fontsource/fonts/jetbrains-mono@latest/latin-600-normal.woff2"
-          download_font "profile/fonts/Inter-Medium.woff2"             "https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-500-normal.woff2"
+          download_font "profile/fonts/CalSans-SemiBold.woff2" \
+            "https://raw.githubusercontent.com/calcom/font/main/fonts/webfonts/CalSans-SemiBold.woff2" \
+            "https://cdn.jsdelivr.net/gh/calcom/font@main/fonts/webfonts/CalSans-SemiBold.woff2" \
+            "https://cdn.jsdelivr.net/npm/cal-sans@1.0.1/fonts/webfonts/CalSans-SemiBold.woff2"
+
+          download_font "profile/fonts/JetBrainsMono-SemiBold.woff2" \
+            "https://cdn.jsdelivr.net/fontsource/fonts/jetbrains-mono@latest/latin-600-normal.woff2"
+
+          download_font "profile/fonts/Inter-Medium.woff2" \
+            "https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-500-normal.woff2"
 
           ls -lh profile/fonts/
 
@@ -75,6 +86,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore: embed 4 fonts (Plus Jakarta Sans, Archivo, JetBrains Mono, Inter) & staggered animations"
+            git commit -m "chore: switch to Cal Sans 3-line hero title & ensure valid XML for metrics.svg"
             git push
           fi

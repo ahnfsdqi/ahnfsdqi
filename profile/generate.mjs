@@ -195,9 +195,9 @@ function buildHeroSvg(fontsCss, assets) {
     <style><![CDATA[
       ${fontsCss}
       .hero-title {
-        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        font-weight: 800;
-        letter-spacing: -0.03em;
+        font-family: 'Cal Sans', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        font-weight: 600;
+        letter-spacing: -0.02em;
       }
       .mono {
         font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -323,10 +323,10 @@ function buildHeroSvg(fontsCss, assets) {
     <!-- Label kapital JetBrains Mono SemiBold -->
     <text x="48" y="96" class="mono rise d1" font-size="14" fill="#FFD600">SPIDEY-DEV · @${escapeXml(USERNAME.toUpperCase())}</text>
 
-    <!-- Judul utama Plus Jakarta Sans ExtraBold 800 -->
-    <text x="46" y="172" class="hero-title rise d2" font-size="78" fill="#FFFFFF">Hello</text>
-    <text x="46" y="246" class="hero-title rise d3" font-size="72" fill="#FFD600">My Name</text>
-    <text x="46" y="318" class="hero-title rise d4" font-size="60" fill="#FFFFFF">${escapeXml(DISPLAY_NAME)}</text>
+    <!-- Judul utama Cal Sans SemiBold 600 (3 baris padat: Putih - Kuning - Putih) -->
+    <text x="46" y="178" class="hero-title rise d2" font-size="56" fill="#FFFFFF">Hey, I&apos;m</text>
+    <text x="46" y="232" class="hero-title rise d3" font-size="56" fill="#FACC15">Naufal</text>
+    <text x="46" y="286" class="hero-title rise d4" font-size="56" fill="#FFFFFF">${escapeXml(DISPLAY_NAME)}</text>
 
     <!-- Subtitle -->
     <text x="48" y="358" class="mono rise d5" font-size="12" fill="#E2E8F0">FULL-STACK · UI/UX · INFORMATICS ENGINEERING</text>
@@ -441,13 +441,13 @@ function buildMetricsSvg(fontsCss, assets, stats) {
     <style><![CDATA[
       ${fontsCss}
       .hero-title {
-        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        font-weight: 800;
-        letter-spacing: -0.03em;
+        font-family: 'Cal Sans', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        font-weight: 600;
+        letter-spacing: -0.02em;
       }
       .metric-num {
-        font-family: 'Archivo', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        font-weight: 900;
+        font-family: 'Cal Sans', 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        font-weight: 600;
         letter-spacing: -0.02em;
       }
       .mono {
@@ -704,8 +704,7 @@ function buildMetricsSvg(fontsCss, assets, stats) {
 
 async function main() {
   const fontsCss = [
-    loadLocalFontFace("Plus Jakarta Sans", "PlusJakartaSans-ExtraBold.woff2", 800),
-    loadLocalFontFace("Archivo", "Archivo-Black.woff2", 900),
+    loadLocalFontFace("Cal Sans", "CalSans-SemiBold.woff2", 600),
     loadLocalFontFace("JetBrains Mono", "JetBrainsMono-SemiBold.woff2", 600),
     loadLocalFontFace("Inter", "Inter-Medium.woff2", 500),
   ].join("\n");
