@@ -320,16 +320,16 @@ function buildHeroSvg(fontsCss, assets) {
       <image href="${assets.lightningLeft}" x="18" y="22" width="54" height="36" preserveAspectRatio="xMidYMid meet"/>
     </g>
 
-    <!-- Label kapital JetBrains Mono SemiBold (digeser naik mendekati bar atas) -->
-    <text x="88" y="48" class="mono rise d1" font-size="14" fill="#FFD600">SPIDEY-DEV · @${escapeXml(USERNAME.toUpperCase())}</text>
+    <!-- Label kapital JetBrains Mono SemiBold (diperkecil & didekatkan ke atas Hey, I'm) -->
+    <text x="44" y="96" class="mono rise d1" font-size="11" fill="#FFD600">SPIDEY-DEV · @${escapeXml(USERNAME.toUpperCase())}</text>
 
-    <!-- Judul utama Cal Sans SemiBold 600 - 68px (3 baris padat: Putih - Kuning - Putih) -->
-    <text x="46" y="154" class="hero-title rise d2" font-size="68" fill="#FFFFFF">Hey, I&apos;m</text>
-    <text x="46" y="216" class="hero-title rise d3" font-size="68" fill="#FACC15">Naufal</text>
-    <text x="46" y="278" class="hero-title rise d4" font-size="68" fill="#FFFFFF">${escapeXml(DISPLAY_NAME)}</text>
+    <!-- Judul utama Cal Sans SemiBold 600 - 78px (3 baris rapat: 70px per baris) -->
+    <text x="42" y="162" class="hero-title rise d2" font-size="78" fill="#FFFFFF">Hey, I&apos;m</text>
+    <text x="42" y="232" class="hero-title rise d3" font-size="78" fill="#FACC15">Naufal</text>
+    <text x="42" y="302" class="hero-title rise d4" font-size="78" fill="#FFFFFF">${escapeXml(DISPLAY_NAME)}</text>
 
-    <!-- Subtitle (digeser turun lebih dekat ke tepi bawah kartu) -->
-    <text x="48" y="368" class="mono rise d5" font-size="12" fill="#E2E8F0">FULL-STACK · UI/UX · INFORMATICS ENGINEERING</text>
+    <!-- Subtitle (dinaikkan mendekat ke bawah Ahnafussidqi) -->
+    <text x="44" y="336" class="mono rise d5" font-size="11.5" fill="#E2E8F0">FULL-STACK · UI/UX · INFORMATICS ENGINEERING</text>
 
     <!-- Logo SPIDER-MAN miring di tengah-atas (pop) -->
     <g class="pop d4" filter="url(#stickerShadow)">
@@ -338,10 +338,10 @@ function buildHeroSvg(fontsCss, assets) {
       </g>
     </g>
 
-    <!-- Stiker bubble friendly neighborhood (digeser ke kanan agar tidak menabrak Ahnafussidqi) -->
+    <!-- Stiker bubble friendly neighborhood (digeser ke kanan agar tidak bertabrakan dengan Ahnafussidqi) -->
     <g class="pop d5">
       <g class="bubble-float" filter="url(#stickerShadow)">
-        <image href="${assets.friendlyBubble}" x="472" y="294" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>
+        <image href="${assets.friendlyBubble}" x="520" y="314" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>
       </g>
     </g>
 
@@ -350,7 +350,7 @@ function buildHeroSvg(fontsCss, assets) {
       <image href="${assets.lightningRight}" x="692" y="28" width="88" height="34" preserveAspectRatio="xMidYMid meet"/>
     </g>
 
-    <!-- Karakter 3D LEGO Spider-Man berayun di sisi kanan (digeser sedikit ke kanan untuk ruang aman) -->
+    <!-- Karakter 3D LEGO Spider-Man berayun di sisi kanan -->
     <g class="lego-swing" filter="url(#stickerShadow)">
       <image href="${assets.legoSwing}" x="528" y="16" width="264" height="320" preserveAspectRatio="xMidYMid meet"/>
     </g>
